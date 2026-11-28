@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-11-27",
+  "lastUpdated": "2026-11-28",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -243,7 +243,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -508,7 +508,7 @@
             "tpg"
           ],
           "bonusPct": 0.2,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -744,7 +744,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1027,7 +1027,7 @@
             "tpg"
           ],
           "bonusPct": 0.15,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1321,7 +1321,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1361,7 +1361,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1648,7 +1648,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2163,7 +2163,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2268,7 +2268,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2597,7 +2597,7 @@
             "tpg"
           ],
           "bonusPct": 0.8,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2621,7 +2621,7 @@
             "tpg"
           ],
           "bonusPct": 0.35,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2748,7 +2748,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-27T20:01:02.314Z",
+          "bonusLastConfirmedAt": "2026-11-28T18:59:05.484Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3054,14 +3054,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-11-27T20:01:02.314Z",
+    "checkedAt": "2026-11-28T18:59:05.484Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-11-27T20:01:02.314Z",
-  "revision": 39,
-  "contentHash": "f6dd8cd3af7229c7b42be55de24f6c0f7eb297de6c67d21e1b8743bef015edf6"
+  "updatedAt": "2026-11-28T18:59:05.484Z",
+  "revision": 40,
+  "contentHash": "36c54512fe5245e6c302b8db66ab4fcd573daeb68af4d751e77314cbbefc3cda"
 }
