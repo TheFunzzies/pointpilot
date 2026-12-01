@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-11-29",
+  "lastUpdated": "2026-12-01",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -243,7 +243,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -508,7 +508,7 @@
             "tpg"
           ],
           "bonusPct": 0.2,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -744,7 +744,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1027,7 +1027,7 @@
             "tpg"
           ],
           "bonusPct": 0.15,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1321,7 +1321,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1361,7 +1361,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1646,13 +1646,7 @@
           "verifiedBy": [
             "roame",
             "tpg"
-          ],
-          "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
-          "bonusConfirmedBy": [
-            "roame"
-          ],
-          "bonusRolling": true
+          ]
         },
         "capitalone": {
           "ratio": [
@@ -2163,7 +2157,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2268,7 +2262,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2597,7 +2591,7 @@
             "tpg"
           ],
           "bonusPct": 0.8,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2621,7 +2615,7 @@
             "tpg"
           ],
           "bonusPct": 0.35,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2748,7 +2742,7 @@
             "tpg"
           ],
           "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-11-29T19:23:18.451Z",
+          "bonusLastConfirmedAt": "2026-12-01T00:07:53.799Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3054,14 +3048,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-11-29T19:23:18.451Z",
+    "checkedAt": "2026-12-01T00:07:53.799Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-11-29T19:23:18.451Z",
-  "revision": 41,
-  "contentHash": "5dd9321789cf7c3ddd91bed49e9e825e245ec2e8d07304854fc956d5d468dd73"
+  "updatedAt": "2026-12-01T00:07:53.799Z",
+  "revision": 42,
+  "contentHash": "e7b2b1c37fa9b8b4eb73854e4a9dbd527767e544b6715e7fb1411de34c728f2e"
 }
