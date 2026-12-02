@@ -62,9 +62,12 @@
   </div>
 </div>
 
-<div class="card searchbox fd-form">
-<div class="cardhead">
-  <div><h1 class="fd-title" id="fdTitle">Search awards &amp; cash</h1><p class="muted" id="fdIntro">Compare points, points + cash, and cash fares across flexible windows or exact flights.</p></div>
+<div class="card searchbox fd-form fd-slim-bar">
+<div class="fd-bar-top">
+  <div class="fd-bar-title">
+    <h1 class="fd-title" id="fdTitle">Search awards &amp; cash</h1>
+    <p class="fk-sr" id="fdIntro">Compare points, points + cash, and cash fares across flexible windows or exact flights.</p>
+  </div>
   <div class="seg" role="group" aria-label="Search mode">
     <button class="seg active" data-fdmode="flights" aria-pressed="true">Flights</button>
     <button class="seg" data-fdmode="hotels" aria-pressed="false">Hotels</button>
@@ -72,44 +75,49 @@
     <button class="seg" data-fdmode="exact" aria-pressed="false">Exact &amp; Multi-City</button>
   </div>
 </div>
-<div class="formgrid">
-  <div class="span-2" data-fdfor="flights hotels stopover"><label for="fdDestination" id="fdDestinationLabel">To</label><input id="fdDestination" data-places autocomplete="off" placeholder="Tokyo, Italy, LIS…"></div>
-  <div class="span-2" data-fdfor="flights stopover"><label for="fdOrigins">From</label><input id="fdOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
-  <div data-fdfor="flights stopover"><label for="fdWhen">When</label><select id="fdWhen"></select></div>
-  <div data-fdfor="flights stopover"><label for="fdLength">Trip length</label><select id="fdLength"><option value="3:1">Long weekend (2–4 nights)</option><option value="7:2" selected>About a week (5–9 nights)</option><option value="10:2">About 10 days (8–12 nights)</option><option value="14:3">About two weeks (11–17 nights)</option><option value="0:0" id="fdOneWayOption">One way</option></select></div>
-  <div data-fdfor="flights stopover"><label for="fdCabin">Cabin</label><select id="fdCabin"><option value="economy" selected>Economy</option><option value="premium">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
-  <div data-fdfor="flights stopover"><label for="fdTravelers">Travelers</label><select id="fdTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-  <div class="span-2" data-fdfor="stopover" hidden><label for="fdStopCity">Stop in (optional)</label><input id="fdStopCity" data-places autocomplete="off" placeholder="Leave empty for ideas, or Lisbon, Reykjavik…"></div>
-  <div data-fdfor="stopover" hidden><label for="fdStopNights">Stopover length</label><select id="fdStopNights"><option value="2">2 nights</option><option value="3" selected>3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option></select></div>
-  <div data-fdfor="hotels" hidden><label for="fdCheckIn">Check-in</label><input id="fdCheckIn" type="date"></div>
-  <div data-fdfor="hotels" hidden><label for="fdNights">Nights</label><select id="fdNights"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>10</option><option>14</option></select></div>
-  <div data-fdfor="hotels" hidden><label for="fdHotelFlex">Date flexibility</label><select id="fdHotelFlex"><option value="0" selected>Exact dates</option><option value="1">± 1 day</option><option value="3">± 3 days</option></select></div>
+<div class="fd-bar-grid">
+  <div class="fd-field fd-wide" data-fdfor="flights stopover"><label for="fdOrigins">From</label><input id="fdOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
+  <div class="fd-field fd-wide" data-fdfor="flights hotels stopover"><label for="fdDestination" id="fdDestinationLabel">To</label><input id="fdDestination" data-places autocomplete="off" placeholder="Tokyo, Italy, LIS…"></div>
+  <div class="fd-field" data-fdfor="flights stopover"><label for="fdWhen">When</label><select id="fdWhen"></select></div>
+  <div class="fd-field" data-fdfor="flights stopover"><label for="fdLength">Trip length</label><select id="fdLength"><option value="3:1">Weekend (2–4n)</option><option value="7:2" selected>~1 week (5–9n)</option><option value="10:2">~10 days (8–12n)</option><option value="14:3">~2 weeks (11–17n)</option><option value="0:0" id="fdOneWayOption">One way</option></select></div>
+  <div class="fd-field" data-fdfor="flights stopover"><label for="fdCabin">Cabin</label><select id="fdCabin"><option value="economy" selected>Economy</option><option value="premium">Premium Eco</option><option value="business">Business</option><option value="first">First</option></select></div>
+  <div class="fd-field fd-narrow" data-fdfor="flights stopover"><label for="fdTravelers">Pax</label><select id="fdTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div class="fd-field fd-wide" data-fdfor="stopover" hidden><label for="fdStopCity">Stop in (optional)</label><input id="fdStopCity" data-places autocomplete="off" placeholder="Ideas, or Lisbon, Reykjavik…"></div>
+  <div class="fd-field fd-narrow" data-fdfor="stopover" hidden><label for="fdStopNights">Stop nights</label><select id="fdStopNights"><option value="2">2n</option><option value="3" selected>3n</option><option value="4">4n</option><option value="5">5n</option></select></div>
+  <div class="fd-field" data-fdfor="hotels" hidden><label for="fdCheckIn">Check-in</label><input id="fdCheckIn" type="date"></div>
+  <div class="fd-field fd-narrow" data-fdfor="hotels" hidden><label for="fdNights">Nights</label><select id="fdNights"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>10</option><option>14</option></select></div>
+  <div class="fd-field" data-fdfor="hotels" hidden><label for="fdHotelFlex">Date flexibility</label><select id="fdHotelFlex"><option value="0" selected>Exact dates</option><option value="1">± 1 day</option><option value="3">± 3 days</option></select></div>
+  <div class="fd-bar-cta"><button class="btn primary" id="fdSearch"><svg class="icon"><use href="#i-search"/></svg><span id="fdSearchLabel">Find awards</span></button></div>
 </div>
-<div class="formgrid" id="fdCustom" hidden>
+<div class="formgrid fd-custom-dates" id="fdCustom" hidden>
   <div><label for="fdEarliest">Earliest departure</label><input id="fdEarliest" type="date"></div>
   <div><label for="fdLatest">Latest return</label><input id="fdLatest" type="date"></div>
 </div>
-<div class="formgrid filter-strip" id="fdFlightFilters" data-fdfor="flights stopover">
-  <div><label for="fdProgram">Program</label><select id="fdProgram"><option value="">All programs</option></select></div>
-  <div><label for="fdAirline">Airline (optional)</label><input id="fdAirline" autocomplete="off" placeholder="e.g. NH, JL, QR"></div>
-  <div class="span-2" data-fdfor="flights"><label for="fdSeatProduct">Seat product (jumps to exact picker)</label><select id="fdSeatProduct"><option value="">Any seat</option></select></div>
-</div>
-<div class="formgrid filter-strip" id="fdHotelFilters" data-fdfor="hotels" hidden>
-  <div><label for="fdHotelProgram">Hotel chain</label><select id="fdHotelProgram"><option value="">All chains</option></select></div>
-  <div><label for="fdHotelRoomType">Room type</label><select id="fdHotelRoomType"><option value="standard" selected>Standard</option><option value="suite">Suite</option><option value="any">Any room</option></select></div>
-  <div><label for="fdHotelName">Specific hotel</label><input id="fdHotelName" autocomplete="off" placeholder="e.g. Park Hyatt, Conrad…"></div>
-  <div><label for="fdHotelRank">Rank by</label><select id="fdHotelRank"><option value="balanced" selected>Balanced value</option><option value="value">Best value ratio</option><option value="points">Fewest points</option><option value="savings">Highest dollar savings</option><option value="cost">Lowest effective cost</option></select></div>
-</div>
-<div class="searchfoot">
-  <div class="chips" style="margin:0">
-    <label class="check" data-fdfor="flights stopover"><input id="fdNonstop" type="checkbox"> Nonstop only</label>
-    <label class="check" data-fdfor="flights"><input id="fdShowUnfunded" type="checkbox"> Show unfunded awards</label>
-    <label class="check" data-fdfor="flights"><input id="fdAutoWatch" type="checkbox" checked> Watch daily if empty</label>
-  </div>
-  <div class="btnrow" style="margin:0">
+<div class="fd-bar-foot">
+  <details class="search-filters-pop" id="fdMoreFilters">
+    <summary><svg class="icon"><use href="#i-sliders"/></svg><span>Filters &amp; options</span><span class="tag brand" id="fdFilterCount" hidden>0</span></summary>
+    <div class="fd-filters-body">
+      <div class="formgrid" id="fdFlightFilters" data-fdfor="flights stopover">
+        <div><label for="fdProgram">Program</label><select id="fdProgram"><option value="">All programs</option></select></div>
+        <div><label for="fdAirline">Airline code</label><input id="fdAirline" autocomplete="off" placeholder="e.g. NH, JL, QR"></div>
+        <div class="span-2" data-fdfor="flights"><label for="fdSeatProduct">Seat product (exact search)</label><select id="fdSeatProduct"><option value="">Any seat</option></select></div>
+      </div>
+      <div class="formgrid" id="fdHotelFilters" data-fdfor="hotels" hidden>
+        <div><label for="fdHotelProgram">Hotel chain</label><select id="fdHotelProgram"><option value="">All chains</option></select></div>
+        <div><label for="fdHotelRoomType">Room type</label><select id="fdHotelRoomType"><option value="standard" selected>Standard</option><option value="suite">Suite</option><option value="any">Any room</option></select></div>
+        <div><label for="fdHotelName">Specific hotel</label><input id="fdHotelName" autocomplete="off" placeholder="e.g. Park Hyatt, Conrad…"></div>
+        <div><label for="fdHotelRank">Rank by</label><select id="fdHotelRank"><option value="balanced" selected>Balanced value</option><option value="value">Best value ratio</option><option value="points">Fewest points</option><option value="savings">Highest dollar savings</option><option value="cost">Lowest effective cost</option></select></div>
+      </div>
+      <div class="chips fd-filter-checks" data-fdfor="flights stopover">
+        <label class="check" data-fdfor="flights stopover"><input id="fdNonstop" type="checkbox"> Nonstop only</label>
+        <label class="check" data-fdfor="flights"><input id="fdShowUnfunded" type="checkbox"> Include unfunded space</label>
+        <label class="check" data-fdfor="flights"><input id="fdAutoWatch" type="checkbox" checked> Watch daily if empty</label>
+      </div>
+    </div>
+  </details>
+  <div class="btnrow fd-foot-actions">
     <span id="fdMessage" class="muted" role="status" aria-live="polite"></span>
-    <button type="button" class="btn" id="fdForceRefresh" title="Bypass 60-minute cache and query live provider data"><svg class="icon"><use href="#i-refresh"/></svg>Refresh live</button>
-    <button class="btn primary" id="fdSearch"><svg class="icon"><use href="#i-search"/></svg><span id="fdSearchLabel">Find awards</span></button>
+    <button type="button" class="btn small ghost" id="fdForceRefresh" title="Bypass 60-minute cache and query live provider data"><svg class="icon"><use href="#i-refresh"/></svg>Refresh live</button>
   </div>
 </div>
 </div>

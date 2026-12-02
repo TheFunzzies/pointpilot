@@ -1,6 +1,7 @@
 'use strict';
 /* global api, esc, fmt, money, toast, busy, state, showView, renderAlerts, renderKPIs, safeUrl, runSearch, t12, dur, plusDays, seatChip, productOf */
-// Unified Search (Flights / Hotels / Stopover / Exact handoff), Deals & Explore hub, and Quick Setup.
+// Unified Search (Flights / Hotels / Stopover / Exact handoff), Scannable Rows, Instant Filter Chips,
+// Seats.aero-style Dates × Programs Calendar Matrix, Deals & Explore hub, and Quick Setup.
 // Loaded after app.js and uses its helpers.
 (function () {
   const el = id => document.getElementById(id);
@@ -11,19 +12,35 @@
   let lastHotels = null;
   let lastStopover = null;
   let selectedDay = null;
+  let flightView = 'list';      // 'list' | 'matrix'
+  let matrixDir = 'outbound';   // 'outbound' | 'return'
+  let flightFilter = { scope: 'funded', bank: '', program: '', nonstop: false, lowFees: false, fullCabin: false, sort: 'value' };
+  let hotelFilter = { scope: 'all', bank: '', chain: '', suiteOnly: false, sort: 'balanced' };
+  const expandedRows = new Set();
+  const expandedHotels = new Set();
   let onboardingDismissed = false;
   try { onboardingDismissed = sessionStorage.getItem('pp.onboarding.dismissed') === '1'; } catch { /* ignore */ }
 
-  const TITLES = { points: 'All points', positioned: 'Points from a bigger airport', mixed: 'Points + cash', buy: 'Buy miles + award', cash: 'Cash', unfunded: 'Award space (short on points)' };
+  const BANK_LABELS = {
+    chase: 'Chase', amex: 'Amex', capitalone: 'CapOne', citi: 'Citi',
+    bilt: 'Bilt', wellsfargo: 'Wells Fargo', brex: 'Brex', ramp: 'Ramp'
+  };
+  const CHAIN_LABELS = {
+    hyatt: 'Hyatt', hilton: 'Hilton', marriott: 'Marriott', ihg: 'IHG',
+    choice: 'Choice', wyndham: 'Wyndham', accor: 'Accor', iprefer: 'I Prefer'
+  };
   const MODES = {
-    flights: { title: 'Search awards & cash', intro: 'Compare points, points + cash, and cash fares across flexible windows or exact flights.', button: 'Find awards', dest: 'To', placeholder: 'Tokyo, Italy, LIS…' },
+    flights: { title: 'Search awards & cash', intro: 'Compare points, points + cash, and cash fares across flexible windows or exact flights.', button: 'Search', dest: 'To', placeholder: 'Tokyo, Italy, LIS…' },
     hotels: { title: 'Search hotel awards & cash', intro: 'Compare award rooms by chain, room type, or property against cash rates and your point values.', button: 'Find stays', dest: 'City', placeholder: 'Tokyo, Paris, Maui…' },
-    stopover: { title: 'Two places for the price of one', intro: 'Add a few nights in a second city on the way out. PointPilot builds the three awards and compares against going direct.', button: 'Build stopover trips', dest: 'To (main destination)', placeholder: 'Rome, Tokyo, Cape Town…' }
+    stopover: { title: 'Two places for the price of one', intro: 'Add a few nights in a second city on the way out. PointPilot builds the three awards and compares against going direct.', button: 'Build trips', dest: 'To (main destination)', placeholder: 'Rome, Tokyo, Cape Town…' }
   };
   const iso = d => d.toISOString().slice(0, 10);
   const dayFmt = x => (x ? new Date(`${x}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '');
   const shortDay = x => new Date(`${x}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const shortPts = n => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : fmt(n));
   const link = (url, text, cls = '') => (safeUrl(url) ? `<a class="btn small ${cls}" href="${esc(url)}" target="_blank" rel="noreferrer">${esc(text)} ↗</a>` : '');
+  const bankLabel = id => BANK_LABELS[id] || id;
+  const shortProgram = name => String(name || '').replace(/^(Air Canada |United |American Airlines |Alaska Airlines |Delta |Air France\/KLM |British Airways |Qatar Airways |Avianca |Singapore Airlines |Virgin Atlantic |Cathay Pacific |Turkish Airlines |Japan Airlines |Qantas |EVA Air |Thai Airways |Southwest |Aeromexico |Virgin Australia |Copa |Ethiopian |Saudia |World of |Hilton |Marriott |IHG |Choice |Wyndham |Accor )/i, '').trim() || name;
 
   // ---------- quick setup onboarding ----------
   function syncOnboarding() {
@@ -45,6 +62,26 @@
     };
   }
   document.querySelectorAll('[data-ob]').forEach(b => { b.onclick = () => showView(b.dataset.ob); });
+
+  function syncFilterCount() {
+    const badge = el('fdFilterCount');
+    if (!badge) return;
+    let count = 0;
+    if (mode === 'hotels') {
+      if (el('fdHotelProgram')?.value) count++;
+      if (el('fdHotelRoomType')?.value && el('fdHotelRoomType').value !== 'standard') count++;
+      if (el('fdHotelName')?.value.trim()) count++;
+      if (el('fdHotelRank')?.value && el('fdHotelRank').value !== 'balanced') count++;
+    } else {
+      if (el('fdProgram')?.value) count++;
+      if (el('fdAirline')?.value.trim()) count++;
+      if (mode === 'flights' && el('fdSeatProduct')?.value) count++;
+      if (el('fdNonstop')?.checked) count++;
+      if (mode === 'flights' && el('fdShowUnfunded')?.checked) count++;
+    }
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
 
   // ---------- mode switching & exact handoff ----------
   function handoffToExact({ depart = null, ret = null, program = null, runNow = false } = {}) {
@@ -93,11 +130,15 @@
     document.querySelectorAll('#view-finder [data-fdfor]').forEach(x => { x.hidden = !x.dataset.fdfor.split(' ').includes(mode); });
     el('fdCustom').hidden = mode === 'hotels' || el('fdWhen').value !== 'custom';
     const m = MODES[mode];
-    el('fdTitle').textContent = m.title; el('fdIntro').textContent = m.intro; el('fdSearchLabel').textContent = m.button;
-    el('fdDestinationLabel').textContent = m.dest; el('fdDestination').placeholder = m.placeholder;
+    el('fdTitle').textContent = m.title;
+    if (el('fdIntro')) el('fdIntro').textContent = m.intro;
+    el('fdSearchLabel').textContent = m.button;
+    el('fdDestinationLabel').textContent = m.dest;
+    el('fdDestination').placeholder = m.placeholder;
     el('fdOneWayOption').disabled = mode === 'stopover';
     if (mode === 'stopover' && el('fdLength').value === '0:0') el('fdLength').value = '7:2';
     el('fdMessage').textContent = '';
+    syncFilterCount();
   }
 
   function fillMonthOptions(selectEl) {
@@ -133,7 +174,7 @@
     };
   }
 
-  // ---------- flights ----------
+  // ---------- shared leg & plan renderers ----------
   function feeLabel(l) {
     if (l.taxesPerTraveler == null) return 'fees unknown';
     const fx = l.taxesConvertedFrom ? ` · ${esc(l.taxesConvertedFrom.currency)} ${fmt(l.taxesConvertedFrom.amount)}` : '';
@@ -164,111 +205,388 @@
   }
 
   function planHtml(plan) {
-    if (!plan.length) return '';
+    if (!plan?.length) return '';
     const step = s => (s.buy ? `Buy ${fmt(s.toPoints)} ${esc(s.toName)} miles at ${esc(s.priceCents)}¢ each (${money(s.costUsd)})`
       : s.direct ? `Use ${fmt(s.fromPoints)} ${esc(s.toName)} points you already hold`
         : `Transfer ${fmt(s.fromPoints)} ${esc(s.fromName)} → ${fmt(s.toPoints)} ${esc(s.toName)}${s.bonusPct ? ` <span class="tag">+${esc(s.bonusPct)}% BONUS</span>` : ''}${s.days ? ` <span class="muted">(~${esc(s.days)} day${s.days === 1 ? '' : 's'})</span>` : s.days === 0 ? ' <span class="muted">(usually instant)</span>' : ''}`);
     return `<div class="fd-plan"><b>How to pay</b><ol>${plan.map(s => `<li>${step(s)}</li>`).join('')}</ol></div>`;
   }
 
-  function optionCard(o, i, q, optIndex = i) {
-    const big = o.type === 'cash' || o.type === 'buy' ? money(o.cashUsd) : `${fmt(o.points)} pts <small>+ ${money(o.outOfPocketUsd)}</small>`;
-    const hasPoints = o.legs.some(l => l.pay === 'points');
-    const guideBtn = hasPoints ? `<button type="button" class="btn small${i === 0 ? ' primary' : ''}" data-fd="book-guide" data-opt="${optIndex}">How to Book</button>` : '';
-    const seen = new Set();
-    const links = o.legs.map(l => { if (!l.bookUrl || seen.has(l.bookUrl)) return ''; seen.add(l.bookUrl); return link(l.bookUrl, l.pay === 'points' ? `Open ${l.programName}` : 'See on Google Flights', !hasPoints && i === 0 ? 'primary' : ''); }).join('');
-    const sub = o.type === 'cash' ? (q.travelers > 1 ? `for ${q.travelers} travelers (estimate)` : 'total') : o.type === 'buy' ? `buying ${fmt(o.pointsBought)} miles, fees included` : `worth about ${money(o.effectiveCostUsd)} all-in at your point values${o.cpp != null ? ` · ${o.cpp.toFixed(1)}¢/pt` : ''}`;
-    const firstPts = o.legs.find(l => l.pay === 'points');
-    const pickBtn = firstPts ? `<button type="button" class="btn small" data-fd="pick-opt" data-depart="${esc(o.depart || '')}" data-ret="${esc(o.return || '')}" data-prog="${esc(firstPts.program || '')}">Pick exact flights</button>` : '';
-    return `<article class="card fd-opt${i === 0 ? ' best' : ''}"><div class="fd-opt-head"><h3>${esc(o.variant === 'lowfee' ? 'All points, lowest fees' : TITLES[o.type])}</h3>${i === 0 ? '<span class="tag">BEST VALUE</span>' : ''}</div>
-      <div class="fd-big">${big}</div><div class="muted fd-sub">${esc(sub)}</div>
-      ${o.legs.map(l => legRow(l, q.travelers)).join('')}${planHtml(o.plan)}
-      ${o.warnings.length ? `<div class="fd-warn">${o.warnings.map(w => `<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
-      <div class="btnrow">${guideBtn}${links}${pickBtn}${hasPoints && o.type !== 'buy' ? `<button type="button" class="btn small ghost" data-fd="booked" data-opt="${optIndex}" title="After you book, PointPilot checks daily and tells you if the points price drops">I booked this — track drops</button>` : ''}</div></article>`;
-  }
-
-  function unfundedCard(u, q) {
-    const gapText = u.programs.map(p => {
-      if (p.shortfall <= 0) return `${esc(p.programName)} covered`;
-      if (p.reachable) return `Short ${fmt(p.shortfall)} ${esc(p.programName)} pts`;
-      const via = p.transferPartners?.length ? ` (transfers from ${esc(p.transferPartners.slice(0, 3).join(', '))})` : '';
-      return `Needs ${fmt(p.needed)} ${esc(p.programName)}${via}`;
-    }).join(' · ');
-    const badge = u.reachable ? `<span class="tag warn">SHORT ${fmt(u.shortfallPoints)} PTS</span>` : '<span class="tag muted">NO TRANSFER PARTNER</span>';
-    const first = u.legs[0];
-    return `<article class="card fd-opt unfunded"><div class="fd-opt-head"><h3>${esc(u.legs.map(l => l.programName).filter((v, k, a) => a.indexOf(v) === k).join(' + '))}</h3>${badge}</div>
-      <div class="fd-big">${fmt(u.points)} pts <small>+ ${money(u.outOfPocketUsd)}</small></div>
-      <div class="muted fd-sub">${gapText}${u.cpp != null ? ` · ${u.cpp.toFixed(1)}¢/pt` : ''}</div>
-      ${u.legs.map(l => legRow(l, q.travelers)).join('')}
-      <div class="btnrow">${first?.bookUrl ? link(first.bookUrl, `Check ${first.programName}`) : ''}<button type="button" class="btn small" data-fd="pick-opt" data-depart="${esc(u.depart || '')}" data-ret="${esc(u.return || '')}" data-prog="${esc(first?.program || '')}">Inspect in Exact Search</button></div></article>`;
-  }
-
+  // ---------- Phase 4: flights — scannable rows, filter chips & calendar matrix ----------
   const watchExists = q => state.alerts.find(a => a.kind === 'plan' && a.query?.destination === q.destinationText && a.query?.earliest === q.earliest && a.query?.latest === q.latest && a.query?.cabin === q.cabin);
 
-  function watchBlock(r) {
-    const existing = watchExists(r.query);
-    const explore = '<button type="button" class="btn small" data-fd="explore">Explore other destinations</button>';
-    if (existing) return `<div class="fd-watch on"><div><b>🔔 Watching this trip.</b> Checked daily for a points option${existing.targetCashUsd ? ` or cash under ${money(existing.targetCashUsd)}/person` : ''}.</div><div class="fd-watch-form"><button type="button" class="btn small ghost" data-fd="alerts">Manage alerts</button>${explore}</div></div>`;
-    return `<div class="fd-watch"><div><b>${r.watch.suggested ? 'No great option yet.' : 'Want something better?'}</b> Check daily and get notified when better space or a cheaper fare opens.</div>
-      <div class="fd-watch-form"><label for="fdTarget">Alert cash under</label><input id="fdTarget" type="number" min="1" step="25" value="${esc(r.watch.targetCashUsd ?? '')}" placeholder="any"> <span class="muted">/person</span><button type="button" class="btn primary small" data-fd="watch">🔔 Watch trip</button>${explore}</div></div>`;
+  function allFlightDeals(r) {
+    const funded = r.deals?.length ? r.deals : (r.options || []).filter(o => o.type !== 'cash');
+    const unfunded = r.unfundedAwards || [];
+    return { funded, unfunded };
+  }
+
+  function dealById(r, id) {
+    if (!r || !id) return null;
+    const { funded, unfunded } = allFlightDeals(r);
+    return funded.find(o => o.id === id) || unfunded.find(o => o.id === id) || (r.options || []).find(o => o.id === id) || null;
+  }
+
+  function dealDuration(o) {
+    const mins = (o.legs || []).map(l => l.durationMin).filter(n => n != null);
+    return mins.length ? mins.reduce((a, b) => a + b, 0) : Infinity;
+  }
+
+  function dealBestSeat(o) {
+    const scores = (o.legs || []).map(l => l.seatScore).filter(n => n != null);
+    return scores.length ? Math.max(...scores) : -1;
+  }
+
+  function isNonstopDeal(o) {
+    const ptsLegs = (o.legs || []).filter(l => l.pay === 'points');
+    return ptsLegs.length > 0 && ptsLegs.every(l => l.direct === true || l.stops === 0);
+  }
+
+  function isFullCabinDeal(o) {
+    return (o.legs || []).every(l => l.mixedCabinPct == null || l.mixedCabinPct >= 100);
+  }
+
+  function filterAndSortFlights(r) {
+    const { funded, unfunded } = allFlightDeals(r);
+    const pool = flightFilter.scope === 'all' ? [...funded, ...unfunded] : funded.slice();
+    const out = pool.filter(o => {
+      if (selectedDay && o.depart !== selectedDay && o.return !== selectedDay) return false;
+      if (flightFilter.program && !(o.legs || []).some(l => l.program === flightFilter.program)) return false;
+      if (flightFilter.bank) {
+        const banks = new Set([...(o.fundingBanks || []), ...(o.transferBanks || [])]);
+        if (!banks.has(flightFilter.bank)) return false;
+      }
+      if (flightFilter.nonstop && !isNonstopDeal(o)) return false;
+      if (flightFilter.lowFees && (o.taxesUsd ?? Infinity) >= 150 * (r.query?.travelers || 1)) return false;
+      if (flightFilter.fullCabin && !isFullCabinDeal(o)) return false;
+      return true;
+    });
+    const cmp = {
+      value: (a, b) => Number(a.type === 'unfunded') - Number(b.type === 'unfunded') || (a.effectiveCostUsd ?? Infinity) - (b.effectiveCostUsd ?? Infinity) || (a.points || 0) - (b.points || 0),
+      points: (a, b) => Number(a.type === 'unfunded') - Number(b.type === 'unfunded') || (a.points || Infinity) - (b.points || Infinity) || (a.taxesUsd ?? Infinity) - (b.taxesUsd ?? Infinity),
+      fees: (a, b) => Number(a.type === 'unfunded') - Number(b.type === 'unfunded') || (a.outOfPocketUsd ?? Infinity) - (b.outOfPocketUsd ?? Infinity) || (a.points || 0) - (b.points || 0),
+      seat: (a, b) => dealBestSeat(b) - dealBestSeat(a) || Number(a.type === 'unfunded') - Number(b.type === 'unfunded') || (a.effectiveCostUsd ?? Infinity) - (b.effectiveCostUsd ?? Infinity),
+      duration: (a, b) => dealDuration(a) - dealDuration(b) || Number(a.type === 'unfunded') - Number(b.type === 'unfunded') || (a.effectiveCostUsd ?? Infinity) - (b.effectiveCostUsd ?? Infinity)
+    };
+    out.sort(cmp[flightFilter.sort] || cmp.value);
+    return out;
+  }
+
+  function flightVerdictPill(o) {
+    if (o.type === 'unfunded') {
+      const gap = o.shortfallPoints > 0 ? `SHORT ${shortPts(o.shortfallPoints)}` : 'NEEDS PARTNER';
+      return `<span class="vpill short">${esc(gap)}${o.cpp != null ? ` · ${o.cpp.toFixed(1)}¢/pt` : ''}</span>`;
+    }
+    const v = o.verdict || (o.cpp >= 2 ? 'great' : o.cpp >= 1.4 ? 'good' : 'points');
+    const cppTxt = o.cpp != null ? `${o.cpp.toFixed(1)}¢/pt` : '';
+    const saveTxt = o.savingsUsd != null && o.savingsUsd > 0 ? `Save ${money(o.savingsUsd)}` : '';
+    if (v === 'great') return `<span class="vpill great">GREAT${cppTxt ? ` · ${cppTxt}` : ''}${saveTxt ? ` · ${saveTxt}` : ''}</span>`;
+    if (v === 'good') return `<span class="vpill good">GOOD${cppTxt ? ` · ${cppTxt}` : ''}${saveTxt ? ` · ${saveTxt}` : ''}</span>`;
+    if (v === 'cash') return `<span class="vpill cash">CASH BETTER${cppTxt ? ` · ${cppTxt}` : ''}</span>`;
+    return `<span class="vpill points">${o.type === 'buy' ? 'BUY MILES' : 'POINTS'}${cppTxt ? ` · ${cppTxt}` : ''}</span>`;
+  }
+
+  function flightBankPills(o) {
+    if (o.type === 'unfunded') {
+      const pills = [];
+      if (o.shortfallPoints > 0) pills.push(`<span class="bank-pill short">Short ${shortPts(o.shortfallPoints)} pts</span>`);
+      for (const b of (o.transferBanks || []).slice(0, 3)) pills.push(`<span class="bank-pill">${esc(bankLabel(b))}</span>`);
+      if (!pills.length) pills.push('<span class="bank-pill">Direct airline only</span>');
+      return pills.join('');
+    }
+    const pills = [];
+    const seen = new Set();
+    for (const s of o.plan || []) {
+      if (s.buy) {
+        pills.push(`<span class="bank-pill short">Buy ${shortPts(s.toPoints)} mi</span>`);
+      } else if (s.direct) {
+        if (!seen.has(`direct:${s.to}`)) {
+          seen.add(`direct:${s.to}`);
+          pills.push('<span class="bank-pill direct">Held directly</span>');
+        }
+      } else {
+        const key = `${s.from}:${s.bonusPct || 0}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          const lbl = bankLabel(s.from) || s.fromName;
+          pills.push(`<span class="bank-pill${s.bonusPct ? ' bonus' : ''}">${esc(lbl)}${s.bonusPct ? ` +${s.bonusPct}%` : ''}</span>`);
+        }
+      }
+    }
+    if (!pills.length && o.transferBanks?.length) {
+      for (const b of o.transferBanks.slice(0, 3)) pills.push(`<span class="bank-pill">${esc(bankLabel(b))}</span>`);
+    }
+    return pills.join('');
+  }
+
+  function renderFlightRow(o, idx, q) {
+    const isUnfunded = o.type === 'unfunded';
+    const isOpen = expandedRows.has(o.id);
+    const ptsLegs = (o.legs || []).filter(l => l.pay === 'points');
+    const first = ptsLegs[0] || o.legs[0];
+    const second = o.legs.length > 1 ? o.legs[o.legs.length - 1] : null;
+    const route = first ? `${esc(first.origin)} ${second && second.origin === first.destination ? '⇄' : '→'} ${esc(first.destination)}` : '';
+    const dateSpan = o.return ? `${shortDay(o.depart)} – ${shortDay(o.return)}` : dayFmt(o.depart);
+    const legSummary = l => {
+      if (!l) return '';
+      const stopTxt = l.stops === 0 || l.direct === true ? 'Nonstop' : l.stops > 0 ? `${l.stops} stop${l.stops > 1 ? 's' : ''}` : l.direct === false ? '1+ stops' : '';
+      const timeTxt = l.departTime && l.arriveTime ? `${t12(l.departTime)}–${t12(l.arriveTime)}${plusDays(l.arriveDayOffset)}` : '';
+      const durTxt = l.durationMin ? dur(l.durationMin) : '';
+      return [timeTxt, durTxt, stopTxt].filter(Boolean).join(' · ');
+    };
+    const outSummary = legSummary(first);
+    const retSummary = second && second !== first && second.pay === 'points' ? legSummary(second) : '';
+    const progNames = [...new Set(ptsLegs.map(l => shortProgram(l.programName)))].join(' + ') || 'Points';
+    const specialTags = [
+      idx === 0 && !isUnfunded ? '<span class="tag">BEST VALUE</span>' : '',
+      o.variant === 'lowfee' ? `<span class="tag">LOW FEES (-${money(o.feesSavedUsd)})</span>` : '',
+      o.type === 'positioned' ? `<span class="tag brand">VIA ${esc(o.gateway)}</span>` : '',
+      o.type === 'mixed' ? '<span class="tag brand">POINTS + CASH</span>' : '',
+      o.type === 'buy' ? '<span class="tag warn">BUY MILES</span>' : ''
+    ].filter(Boolean).join('');
+    const metaChips = [
+      first?.airlines ? `<span>${esc(first.airlines)}</span>` : '',
+      first?.seatProduct ? seatChip({ type: first.seatProduct, score: first.seatScore }) : '',
+      first?.aircraft ? `<span class="tag muted">${esc(first.aircraft)}</span>` : '',
+      ptsLegs.some(l => l.mixedCabinPct && l.mixedCabinPct < 100) ? `<span class="flag">MIXED CABIN</span>` : '',
+      ptsLegs.some(l => l.seats != null && l.seats <= 2) ? `<span class="tag warn">${Math.min(...ptsLegs.map(l => l.seats).filter(n => n != null))} left</span>` : ''
+    ].filter(Boolean).join('');
+
+    const costLine = o.type === 'buy'
+      ? `${money(o.cashUsd)}`
+      : `${fmt(o.points)} <small>pts + ${money(o.outOfPocketUsd)}</small>`;
+    const subCost = isUnfunded
+      ? (o.reachable ? `Short ${fmt(o.shortfallPoints)} pts in wallet` : 'No matching bank in wallet')
+      : o.type === 'buy'
+        ? `Buy ${fmt(o.pointsBought)} mi · fees incl.`
+        : `≈ ${money(o.effectiveCostUsd)} all-in value${o.taxesEstimated ? ' · est. fees' : ''}`;
+    const ctaBtn = isUnfunded
+      ? `<button type="button" class="btn small" data-fd="pick-opt" data-depart="${esc(o.depart || '')}" data-ret="${esc(o.return || '')}" data-prog="${esc(first?.program || '')}">Inspect</button>`
+      : `<button type="button" class="btn small${idx === 0 ? ' primary' : ''}" data-fd="book-guide" data-deal-id="${esc(o.id)}">How to Book</button>`;
+
+    const seenUrls = new Set();
+    const extLinks = (o.legs || []).map(l => {
+      if (!l.bookUrl || seenUrls.has(l.bookUrl)) return '';
+      seenUrls.add(l.bookUrl);
+      return link(l.bookUrl, l.pay === 'points' ? `Open ${shortProgram(l.programName)}` : 'Google Flights');
+    }).join('');
+    const shortfallNote = isUnfunded && o.programs?.length
+      ? `<div class="muted" style="font-size:12.5px">${o.programs.map(p => p.shortfall <= 0 ? `${esc(p.programName)} covered` : p.reachable ? `Short ${fmt(p.shortfall)} ${esc(p.programName)} pts` : `Needs ${fmt(p.needed)} ${esc(p.programName)}${p.transferPartners?.length ? ` (transfers from ${esc(p.transferPartners.slice(0, 3).join(', '))})` : ''}`).join(' · ')}</div>`
+      : '';
+
+    return `<article class="award-row${idx === 0 && !isUnfunded ? ' top-pick' : ''}${isUnfunded ? ' unfunded' : ''}${isOpen ? ' open' : ''}" data-row-id="${esc(o.id)}">
+      <div class="award-row-main" data-toggle-row="${esc(o.id)}">
+        <div class="ar-route">
+          <div class="ar-top"><span>${route}</span><span class="muted" style="font-weight:500;font-size:13px">${esc(dateSpan)}</span>${specialTags}</div>
+          ${outSummary ? `<div class="ar-times"><span>${outSummary}</span>${retSummary ? `<span class="muted">· Ret: ${retSummary}</span>` : ''}</div>` : ''}
+          ${metaChips ? `<div class="ar-meta">${metaChips}</div>` : ''}
+        </div>
+        <div class="ar-prog">
+          <div class="ar-prog-name">${esc(progNames)}</div>
+          <div class="ar-pills">${flightBankPills(o)}</div>
+        </div>
+        <div class="ar-right">
+          <div class="ar-cost">
+            <div class="ar-pts">${costLine}</div>
+            ${flightVerdictPill(o)}
+            <div class="ar-sub">${esc(subCost)}</div>
+          </div>
+          <div class="ar-cta">${ctaBtn}<span class="ar-chev" aria-hidden="true">▾</span></div>
+        </div>
+      </div>
+      <div class="award-detail"${isOpen ? '' : ' hidden'}>
+        ${shortfallNote}
+        ${(o.legs || []).map(l => legRow(l, q.travelers)).join('')}
+        ${planHtml(o.plan)}
+        ${o.warnings?.length ? `<div class="fd-warn">${o.warnings.map(w => `<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
+        <div class="btnrow">
+          ${!isUnfunded ? `<button type="button" class="btn small primary" data-fd="book-guide" data-deal-id="${esc(o.id)}">How to Book</button>` : ''}
+          ${extLinks}
+          ${first ? `<button type="button" class="btn small" data-fd="pick-opt" data-depart="${esc(o.depart || '')}" data-ret="${esc(o.return || '')}" data-prog="${esc(first.program || '')}">Pick exact flights</button>` : ''}
+          ${!isUnfunded && o.type !== 'buy' ? `<button type="button" class="btn small ghost" data-fd="booked-deal" data-deal-id="${esc(o.id)}">I booked this — track drops</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderBenchmarkBar(r) {
+    const q = r.query;
+    const best = r.best;
+    const cash = r.cashBenchmark;
+    const existing = watchExists(q);
+    const hasMatrix = (r.matrix?.rows?.length || 0) > 0;
+    const cls = best?.verdict === 'great' ? ' great' : best?.type === 'cash' ? ' cash' : '';
+    const filterTags = [
+      ...(q.programs?.length ? [`Program: ${q.programs.join(', ')}`] : []),
+      ...(q.airlines?.length ? [`Airline: ${q.airlines.join(', ')}`] : []),
+      ...(q.nonstopOnly ? ['Nonstop'] : [])
+    ].join(' · ');
+
+    let headlineHtml = `<strong>${esc(r.summary.headline)}</strong>`;
+    if (best && best.type !== 'cash') {
+      const mainCost = best.type === 'buy' ? `${money(best.cashUsd)} (buy miles)` : `${fmt(best.points)} pts + ${money(best.outOfPocketUsd)}`;
+      const cashCmp = cash ? `<span class="fd-bench-cash">vs ${money(cash.totalUsd)} cash${cash.bookUrl ? ` <a href="${esc(cash.bookUrl)}" target="_blank" rel="noreferrer">↗</a>` : ''}</span>` : '';
+      headlineHtml = `<strong>${mainCost}</strong>${cashCmp}${flightVerdictPill(best)}`;
+    } else if (best?.type === 'cash') {
+      const cashLink = cash?.bookUrl ? ` <a href="${esc(cash.bookUrl)}" target="_blank" rel="noreferrer">Google Flights ↗</a>` : '';
+      headlineHtml = `<strong>Pay cash: ${money(best.effectiveCostUsd)}</strong><span class="vpill cash">CASH WINS</span>${cashLink}`;
+    }
+
+    const viewToggle = hasMatrix
+      ? `<div class="seg" role="group" aria-label="Result view"><button type="button" class="seg${flightView === 'list' ? ' active' : ''}" data-fdview="list" aria-pressed="${flightView === 'list'}">List</button><button type="button" class="seg${flightView === 'matrix' ? ' active' : ''}" data-fdview="matrix" aria-pressed="${flightView === 'matrix'}">Calendar Grid</button></div>`
+      : '';
+    const watchControl = existing
+      ? `<button type="button" class="btn small ghost" data-fd="alerts">✓ Watching</button>`
+      : `<div class="fd-watch-inline"><input id="fdTarget" type="number" min="1" step="25" value="${esc(r.watch.targetCashUsd ?? '')}" placeholder="Cash $" aria-label="Target cash price per person"><button type="button" class="btn small primary" data-fd="watch">🔔 Watch</button></div>`;
+
+    return `<div class="card fd-bench${cls}">
+      <div class="fd-bench-main">
+        <div class="fd-bench-eyebrow"><span>${esc(q.originsText)} → ${esc(q.destinationLabel)} · ${esc(shortDay(q.earliest))} – ${esc(shortDay(q.latest))} · ${q.tripType === 'one-way' ? 'One way' : `~${esc(q.nights)}n`} · ${esc(q.cabin)} · ${esc(q.travelers)} pax${filterTags ? ` · ${esc(filterTags)}` : ''}</span></div>
+        <div class="fd-bench-line">${headlineHtml}</div>
+        <div class="fd-bench-sub">${esc(r.summary.detail)}</div>
+      </div>
+      <div class="fd-bench-actions">${viewToggle}${watchControl}</div>
+    </div>`;
+  }
+
+  function renderFlightChipBar(r) {
+    const { funded, unfunded } = allFlightDeals(r);
+    const allItems = [...funded, ...unfunded];
+    const bankSet = new Set();
+    for (const o of allItems) {
+      for (const b of [...(o.fundingBanks || []), ...(o.transferBanks || [])]) if (BANK_LABELS[b]) bankSet.add(b);
+    }
+    for (const p of r.matrix?.programs || []) {
+      for (const b of p.transferBanks || []) if (BANK_LABELS[b]) bankSet.add(b);
+    }
+    const banks = Object.keys(BANK_LABELS).filter(b => bankSet.has(b));
+    const chip = (label, attrs, active, extraCls = '') =>
+      `<button type="button" class="fchip${active ? ' active' : ''}${extraCls ? ` ${extraCls}` : ''}" ${attrs} aria-pressed="${active}">${label}</button>`;
+
+    const scopeChips = [
+      chip(`Bookable Now (${funded.length})`, 'data-fchip="scope" data-val="funded"', flightFilter.scope === 'funded'),
+      unfunded.length ? chip(`All Space (${funded.length + unfunded.length})`, 'data-fchip="scope" data-val="all"', flightFilter.scope === 'all') : ''
+    ].filter(Boolean).join('');
+
+    const bankChips = banks.length
+      ? `<span class="chip-sep" aria-hidden="true"></span>${banks.map(b => chip(`<span class="dot-sm"></span>${esc(BANK_LABELS[b])}`, `data-fchip="bank" data-val="${esc(b)}"`, flightFilter.bank === b, `bank-${b}`)).join('')}`
+      : '';
+
+    const quickChips = `<span class="chip-sep" aria-hidden="true"></span>${chip('Nonstop', 'data-fchip="nonstop"', flightFilter.nonstop)}${chip(`Fees &lt; $${150 * (r.query?.travelers || 1)}`, 'data-fchip="lowFees"', flightFilter.lowFees)}${chip('100% Cabin', 'data-fchip="fullCabin"', flightFilter.fullCabin)}`;
+
+    const clearChips = (selectedDay || flightFilter.program || flightFilter.bank || flightFilter.nonstop || flightFilter.lowFees || flightFilter.fullCabin)
+      ? `<button type="button" class="fchip" data-fchip="reset">Reset filters ×</button>`
+      : '';
+
+    const sortHtml = flightView === 'list'
+      ? `<label class="chip-sort">Sort <select id="fdListSort" data-fsort="flights"><option value="value"${flightFilter.sort === 'value' ? ' selected' : ''}>Best Value</option><option value="points"${flightFilter.sort === 'points' ? ' selected' : ''}>Fewest Points</option><option value="fees"${flightFilter.sort === 'fees' ? ' selected' : ''}>Lowest Fees</option><option value="seat"${flightFilter.sort === 'seat' ? ' selected' : ''}>Best Seat</option><option value="duration"${flightFilter.sort === 'duration' ? ' selected' : ''}>Shortest Time</option></select></label>`
+      : '';
+
+    return `<div class="chip-bar" id="fdChipBar"><div class="chip-group">${scopeChips}${bankChips}${quickChips}${clearChips}</div>${sortHtml}</div>`;
+  }
+
+  function renderMatrixView(r) {
+    const isReturn = matrixDir === 'return' && r.matrix?.return?.rows?.length;
+    const grid = isReturn ? r.matrix.return : r.matrix;
+    if (!grid?.rows?.length || !grid?.programs?.length) {
+      return '<div class="card empty" style="margin-top:10px"><strong>No calendar grid data in this window</strong>Try expanding dates, removing a program filter, or refreshing live availability.</div>';
+    }
+    const progs = grid.programs.filter(p => {
+      if (flightFilter.bank && !(p.transferBanks || []).includes(flightFilter.bank)) return false;
+      if (flightFilter.scope === 'funded' && !p.hasFunded) return false;
+      return true;
+    });
+    const visibleProgs = progs.length ? progs : grid.programs;
+    let lowest = Infinity;
+    for (const row of grid.rows) {
+      for (const p of visibleProgs) {
+        const c = row.cells[p.id];
+        if (!c) continue;
+        if (flightFilter.nonstop && !c.direct) continue;
+        if (flightFilter.scope === 'funded' && !c.fundable) continue;
+        if (c.points < lowest) lowest = c.points;
+      }
+    }
+    const dirToggle = r.matrix?.return?.rows?.length
+      ? `<div class="seg" role="group" aria-label="Matrix direction"><button type="button" class="seg${!isReturn ? ' active' : ''}" data-mdir="outbound">Outbound</button><button type="button" class="seg${isReturn ? ' active' : ''}" data-mdir="return">Return</button></div>`
+      : '';
+    const thead = `<tr><th class="m-date">Date</th>${visibleProgs.map(p => {
+      const bankHint = (p.transferBanks || []).slice(0, 2).map(bankLabel).join(', ');
+      return `<th>${esc(shortProgram(p.name))}${bankHint ? `<small>${esc(bankHint)}</small>` : ''}</th>`;
+    }).join('')}</tr>`;
+
+    const tbody = grid.rows.map(row => {
+      const cells = visibleProgs.map(p => {
+        const c = row.cells[p.id];
+        if (!c || (flightFilter.nonstop && !c.direct) || (flightFilter.scope === 'funded' && !c.fundable)) {
+          return '<td><span class="matrix-empty">—</span></td>';
+        }
+        const isLow = c.points === lowest;
+        const isSel = selectedDay === row.date && flightFilter.program === p.id;
+        const cls = `matrix-cell${isLow ? ' low' : ''}${!c.fundable ? ' unfunded' : ''}${isSel ? ' selected' : ''}`;
+        const sub = `${c.feesUsd != null ? money(c.feesUsd) : 'fees?'}${c.direct ? ' · NS' : ''}`;
+        return `<td><button type="button" class="${cls}" data-mcell-date="${esc(row.date)}" data-mcell-prog="${esc(p.id)}" title="${esc(p.name)} on ${esc(dayFmt(row.date))}: ${fmt(c.points)} pts + ${c.feesUsd != null ? money(c.feesUsd) : 'unknown fees'}${c.direct ? ' · Nonstop' : ''}${c.fundable ? '' : ' · Exceeds wallet'}"><b>${shortPts(c.points)}</b><span>${esc(sub)}</span></button></td>`;
+      }).join('');
+      return `<tr><td class="m-date">${esc(dayFmt(row.date))}</td>${cells}</tr>`;
+    }).join('');
+
+    return `<div class="card matrix-card">
+      <div class="matrix-head">
+        <div><strong>Dates × Programs availability</strong> <span class="muted">· Click any cell to filter that date &amp; program. Green = lowest points; dashed = beyond wallet; NS = nonstop.</span></div>
+        ${dirToggle}
+      </div>
+      <div class="matrix-wrap"><table class="matrix-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+    </div>`;
   }
 
   function strip(title, days, allowUnfundedStyle) {
     if (days.length < 2) return '';
     const low = Math.min(...days.map(d => d.points));
-    return `<div><div class="muted" style="font-size:12px;font-weight:600">${esc(title)}</div><div class="fd-strip">${days.map(d => {
+    return `<div><div class="muted" style="font-size:11.5px;font-weight:600">${esc(title)}</div><div class="fd-strip">${days.map(d => {
       const sel = selectedDay === d.date;
       const un = allowUnfundedStyle && d.reachable === false;
       const cls = `fd-day${d.points === low ? ' low' : ''}${un ? ' unfunded' : ''}${sel ? ' selected' : ''}`;
-      return `<button type="button" class="${cls}" data-fd-day="${esc(d.date)}" aria-pressed="${sel}" title="${esc(d.program)} · ${d.feesUsd != null ? `${money(d.feesUsd)} fees` : 'fees unknown'}${un ? ' · not in wallet' : ''}">${esc(shortDay(d.date))}<b>${d.points >= 1000 ? `${Math.round(d.points / 100) / 10}k` : fmt(d.points)}</b></button>`;
+      return `<button type="button" class="${cls}" data-fd-day="${esc(d.date)}" aria-pressed="${sel}" title="${esc(d.program)} · ${d.feesUsd != null ? `${money(d.feesUsd)} fees` : 'fees unknown'}${un ? ' · not in wallet' : ''}">${esc(shortDay(d.date))}<b>${shortPts(d.points)}</b></button>`;
     }).join('')}</div></div>`;
   }
 
   function renderFlights(r) {
     const q = r.query;
-    const showUnfunded = Boolean(q.includeUnfunded) || (!r.options.some(o => ['points', 'mixed', 'positioned'].includes(o.type)) && (r.unfundedAwards?.length > 0));
-    const useAllCal = Boolean(q.includeUnfunded) || (!r.calendar.outbound.length && (r.calendar.allOutbound?.length > 0));
+    const useAllCal = flightFilter.scope === 'all' || Boolean(q.includeUnfunded) || (!r.calendar.outbound.length && (r.calendar.allOutbound?.length > 0));
     const outCal = useAllCal ? (r.calendar.allOutbound || []) : (r.calendar.outbound || []);
-    const retCal = useAllCal ? (r.calendar.allReturn || []) : (r.calendar.return || []);
-    const cal = strip(q.tripType === 'one-way' ? 'Cheapest points by departure day (click a day)' : 'Cheapest points outbound, by day (click a day)', outCal, useAllCal)
-      + strip('Cheapest points return, by day', retCal, useAllCal);
-
-    const visibleOptions = selectedDay ? r.options.filter(o => o.depart === selectedDay || o.return === selectedDay) : r.options;
-    const visibleAlts = selectedDay ? r.alternatives.filter(a => a.depart === selectedDay || a.return === selectedDay) : r.alternatives;
-    const visibleUnfunded = selectedDay ? (r.unfundedAwards || []).filter(u => u.depart === selectedDay || u.return === selectedDay) : (r.unfundedAwards || []);
-
-    const dayBar = selectedDay
-      ? `<div class="fd-daybar"><span>Filtering results to <strong>${esc(dayFmt(selectedDay))}</strong></span><div class="btnrow" style="margin:0"><button type="button" class="btn small primary" data-fd="pick-opt" data-depart="${esc(selectedDay)}" data-ret="" data-prog="${esc(q.programs?.[0] || '')}">Pick exact flights on ${esc(shortDay(selectedDay))}</button><button type="button" class="btn small ghost" data-fd="clear-day">Show all dates</button></div></div>`
+    const cal = flightView === 'list' && outCal.length >= 2
+      ? `<div class="card" style="padding:10px 14px;margin-top:10px">${strip(q.tripType === 'one-way' ? 'Cheapest points by day (click to filter)' : 'Cheapest outbound points by day (click to filter)', outCal, useAllCal)}</div>`
       : '';
 
-    const tips = r.advice.tips.map(t => `<li><b>${esc(t.title)}.</b> ${esc(t.text)}${t.payWith ? ` <span class="muted">${esc(t.payWith)}.</span>` : ''}</li>`).join('');
-    const insights = r.insights.map(i => `<li>${esc(i.text)}</li>`).join('');
-    const alts = visibleAlts.length ? `<div class="card fd-know"><h3>Other dates on points</h3><ul class="fd-alts">${visibleAlts.map(a => `<li><b>${esc(dayFmt(a.depart))}${a.return ? ` – ${esc(dayFmt(a.return))}` : ''}</b> · ${fmt(a.points)} pts + ${money(a.outOfPocketUsd)} · ${esc([...new Set(a.legs.map(l => l.programName))].join(' + '))} <button type="button" class="btn small ghost" data-fd="pick-opt" data-depart="${esc(a.depart)}" data-ret="${esc(a.return || '')}" data-prog="${esc(a.legs[0]?.program || '')}">Exact flights</button></li>`).join('')}</ul></div>` : '';
-    const unfundedBlock = showUnfunded && visibleUnfunded.length
-      ? `<div class="fd-unfunded"><div class="resultsbar"><div><h2>Available awards beyond your current wallet</h2><p>Exact award space found in this window with the points gap for each option.</p></div></div><div class="fd-unfunded-grid">${visibleUnfunded.slice(0, 6).map(u => unfundedCard(u, q)).join('')}</div></div>`
+    const activeSlice = selectedDay || flightFilter.program
+      ? `<div class="fd-daybar"><span>Filtered to${selectedDay ? ` <strong>${esc(dayFmt(selectedDay))}</strong>` : ''}${flightFilter.program ? ` · <strong>${esc(shortProgram(state.programs?.find(p => p.id === flightFilter.program)?.name || flightFilter.program))}</strong>` : ''}</span><div class="btnrow" style="margin:0"><button type="button" class="btn small primary" data-fd="pick-opt" data-depart="${esc(selectedDay || '')}" data-ret="" data-prog="${esc(flightFilter.program || q.programs?.[0] || '')}">Pick exact flights</button><button type="button" class="btn small ghost" data-fd="clear-day">Clear selection</button></div></div>`
       : '';
-    const filterTags = [
-      ...(q.programs?.length ? [`Program: ${q.programs.join(', ')}`] : []),
-      ...(q.airlines?.length ? [`Airline: ${q.airlines.join(', ')}`] : []),
-      ...(q.nonstopOnly ? ['Nonstop only'] : [])
-    ].join(' · ');
+
+    const rows = filterAndSortFlights(r);
+    const listHtml = rows.length
+      ? `<div class="card award-list"><div class="award-list-head"><span>Showing ${rows.length} award option${rows.length === 1 ? '' : 's'} · click a row for flight times &amp; transfer steps</span><span>Points &amp; value vs. cash</span></div>${rows.map((o, i) => renderFlightRow(o, i, q)).join('')}</div>`
+      : `<div class="card empty" style="margin-top:10px"><strong>No award rows match these filters</strong>${flightFilter.scope === 'funded' && (r.unfundedAwards?.length > 0) ? 'Try switching to <em>All Space</em> above to inspect awards beyond your current wallet, or reset your filter chips.' : 'Try resetting filter chips, switching to Calendar Grid, or opening Exact Search.'}<div class="btnrow">${flightFilter.scope === 'funded' && (r.unfundedAwards?.length > 0) ? '<button type="button" class="btn small primary" data-fchip="scope" data-val="all">Show All Space</button>' : ''}<button type="button" class="btn small" data-fchip="reset">Reset filters</button><button type="button" class="btn small ghost" data-fd="explore">Explore other destinations</button></div></div>`;
+
+    const mainContent = flightView === 'matrix' ? renderMatrixView(r) : `${cal}${activeSlice}${listHtml}`;
+
+    const tipCount = (r.insights?.length || 0) + (r.advice?.tips?.length || 0);
+    const tipsDrawer = tipCount
+      ? `<details class="fd-drawer"><summary><span>Route tips &amp; transfer notes <span class="tag muted">${tipCount}</span></span><span class="muted" style="font-size:12px">Expand ▾</span></summary><div class="fd-drawer-body">${r.insights.length ? `<ul>${r.insights.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul>` : ''}${r.advice.tips.length ? `<ul>${r.advice.tips.map(t => `<li><b>${esc(t.title)}.</b> ${esc(t.text)}${t.payWith ? ` <span class="muted">${esc(t.payWith)}.</span>` : ''}</li>`).join('')}</ul>` : ''}<p class="muted">Strategy distilled from ${esc(r.advice.sources.join(', '))}. Confirm space before transferring points.</p></div></details>`
+      : '';
+
     const notes = [
-      ...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> so PointPilot can work out what you can afford.'] : []),
-      ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search live award space.'] : []),
+      ...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> so PointPilot can highlight what you can book today.'] : []),
+      ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search award space.'] : []),
       ...r.dataStatus.warnings.map(esc)
     ];
 
     el('fdResults').innerHTML = `
-      <div class="card fd-verdict"><div class="muted">${esc(q.originsText)} → ${esc(q.destinationLabel)} · ${esc(dayFmt(q.earliest))} – ${esc(dayFmt(q.latest))} · ${q.tripType === 'one-way' ? 'one way' : `about ${esc(q.nights)} nights`} · ${esc(q.cabin)} · ${esc(q.travelers)} traveler${q.travelers > 1 ? 's' : ''}${filterTags ? ` · ${esc(filterTags)}` : ''}</div>
-        <h2>${esc(r.summary.headline)}</h2><p>${esc(r.summary.detail)}</p>${watchBlock(r)}</div>
+      ${renderBenchmarkBar(r)}
       ${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}
-      ${cal ? `<div class="card fd-know"><h3>Points prices across your dates</h3>${cal}<p class="muted">Click any day to filter results or open every flight on that date. Green is cheapest; dashed days need additional points or a different partner.</p></div>` : ''}
-      ${dayBar}
-      <div class="fd-options">${visibleOptions.length ? visibleOptions.map((o, i) => optionCard(o, i, q, r.options.indexOf(o))).join('') : (selectedDay ? `<div class="card empty"><strong>No top summary option departs on ${esc(dayFmt(selectedDay))}</strong>Open exact flights on this day to see every available departure and program.</div>` : '')}</div>
-      ${unfundedBlock}
-      ${alts}
-      ${insights || tips ? `<div class="card fd-know"><h3>What to know for this trip</h3>${insights ? `<ul>${insights}</ul>` : ''}${tips ? `<ul>${tips}</ul>` : ''}<p class="muted">Strategy distilled from ${esc(r.advice.sources.join(', '))}. Confirm live space before transferring points.</p></div>` : ''}
-      <p class="muted fd-meta">Checked ${fmt(r.counts.outbound + r.counts.return)} award options and ${fmt(r.counts.cashFares)} cached fares in ${(r.tookMs / 1000).toFixed(1)}s${r.dataStatus.googleCalls ? ` · ${r.dataStatus.googleCalls} live Google Flights check${r.dataStatus.googleCalls > 1 ? 's' : ''}` : ''}. <button type="button" class="btn small ghost" data-fd="advanced">Open full Exact &amp; Multi-City view</button></p>`;
+      ${renderFlightChipBar(r)}
+      ${mainContent}
+      ${tipsDrawer}
+      <p class="muted fd-meta">Checked ${fmt(r.counts.outbound + r.counts.return)} awards and ${fmt(r.counts.cashFares)} cached fares in ${(r.tookMs / 1000).toFixed(1)}s${r.dataStatus.googleCalls ? ` · ${r.dataStatus.googleCalls} live Google Flights check${r.dataStatus.googleCalls > 1 ? 's' : ''}` : ''}. <button type="button" class="btn small ghost" data-fd="advanced">Open Exact &amp; Multi-City</button> <button type="button" class="btn small ghost" data-fd="explore">Explore other destinations</button></p>`;
   }
 
   async function createWatch(r, target, quiet) {
@@ -291,7 +609,13 @@
     el('fdMessage').textContent = bypassCache ? 'Refreshing live award space and fares…' : 'Checking award space, transfer options and cash fares…';
     const r = await api('/api/finder/search', { method: 'POST', body, signal: token.signal });
     if (!guard.isCurrent(token)) return;
-    last = r; selectedDay = null;
+    last = r;
+    selectedDay = null;
+    expandedRows.clear();
+    const { funded, unfunded } = allFlightDeals(r);
+    const defaultScope = (body.includeUnfunded || (!funded.length && unfunded.length > 0)) ? 'all' : 'funded';
+    flightFilter = { scope: defaultScope, bank: '', program: '', nonstop: false, lowFees: false, fullCabin: false, sort: 'value' };
+    matrixDir = 'outbound';
     try { localStorage.setItem('pp.finder', JSON.stringify(body)); } catch { /* storage unavailable */ }
     if (r.watch.suggested && el('fdAutoWatch').checked) await createWatch(r, r.watch.targetCashUsd, true).catch(e => toast(e.message));
     renderFlights(r);
@@ -302,17 +626,17 @@
     const q = r.query;
     const d = r.direct;
     const diff = x => (x.extraPoints == null ? '' : x.extraPoints <= 0 ? '<span class="tag">NO EXTRA POINTS</span>' : `<span class="tag muted">+${fmt(x.extraPoints)} pts vs. direct</span>`);
-    const head = `<div class="card fd-verdict"><div class="muted">${esc(q.originsText)} → stopover → ${esc(q.destinationLabel)} · ${esc(dayFmt(q.earliest))} – ${esc(dayFmt(q.latest))} · ${esc(q.cabin)} · ${esc(q.travelers)} traveler${q.travelers > 1 ? 's' : ''}</div>
-      <h2>${r.results.length ? `${r.results.length} stopover trip${r.results.length > 1 ? 's' : ''} your points can cover.` : 'No stopover trip is bookable with your points in this window.'}</h2>
-      <p>${d ? `Going straight there and back costs ${fmt(d.points)} points + ${money(d.feesUsd)}. ` : 'No direct round trip on points was found to compare against. '}${r.results.length ? 'Each card adds a second city on the way out.' : 'Try another month, a named stopover city, or a different cabin.'}</p></div>`;
-    const notes = [...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> first.'] : []), ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search live award space.'] : []), ...r.dataStatus.warnings.map(esc)];
+    const head = `<div class="card fd-bench"><div class="fd-bench-main"><div class="fd-bench-eyebrow">${esc(q.originsText)} → stopover → ${esc(q.destinationLabel)} · ${esc(shortDay(q.earliest))} – ${esc(shortDay(q.latest))} · ${esc(q.cabin)} · ${esc(q.travelers)} pax</div>
+      <div class="fd-bench-line"><strong>${r.results.length ? `${r.results.length} stopover trip${r.results.length > 1 ? 's' : ''} your points cover` : 'No bookable stopover found'}</strong></div>
+      <div class="fd-bench-sub">${d ? `Direct round trip: ${fmt(d.points)} pts + ${money(d.feesUsd)}. ` : ''}${r.results.length ? 'Each card adds a second city on the way out.' : 'Try another month, a named stopover city, or a different cabin.'}</div></div></div>`;
+    const notes = [...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> first.'] : []), ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search award space.'] : []), ...r.dataStatus.warnings.map(esc)];
     el('fdResults').innerHTML = `${head}${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}
       <div class="fd-options">${r.results.map((x, i) => `<article class="card fd-opt${i === 0 ? ' best' : ''}"><div class="fd-opt-head"><h3>${esc(x.stopNights)} nights in ${esc(x.city)}, then ${esc(x.stayNights)} in ${esc(q.destinationLabel.split(',')[0])}</h3>${diff(x)}</div>
         <div class="fd-big">${fmt(x.points)} pts <small>+ ${money(x.feesUsd)}</small></div><div class="muted fd-sub">worth about ${money(x.effectiveCostUsd)} all-in at your point values${x.extraCostUsd != null ? ` · ${x.extraCostUsd <= 0 ? `${money(-x.extraCostUsd)} less` : `${money(x.extraCostUsd)} more`} than direct` : ''}</div>
         ${x.legs.map(l => legRow(l, q.travelers)).join('')}${planHtml(x.plan)}
         ${x.singleAward ? `<div class="note">${esc(x.singleAward)}</div>` : ''}
         ${x.warnings.length ? `<div class="fd-warn">${x.warnings.map(w => `<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
-        <div class="btnrow"><button type="button" class="btn small${i === 0 ? ' primary' : ''}" data-fd="book-stopover" data-stop="${i}">How to Book</button>${[...new Map(x.legs.filter(l => l.bookUrl).map(l => [l.bookUrl, l])).values()].map(l => link(l.bookUrl, `Open ${l.programName}`)).join('')}</div></article>`).join('')}</div>
+        <div class="btnrow"><button type="button" class="btn small${i === 0 ? ' primary' : ''}" data-fd="book-stopover" data-stop="${i}">How to Book</button>${[...new Map(x.legs.filter(l => l.bookUrl).map(l => [l.bookUrl, l])).values()].map(l => link(l.bookUrl, `Open ${shortProgram(l.programName)}`)).join('')}</div></article>`).join('')}</div>
       <p class="muted fd-meta">Checked ${fmt(r.searched)} stopover cit${r.searched === 1 ? 'y' : 'ies'} in ${(r.tookMs / 1000).toFixed(1)}s${r.unfunded ? ` · ${r.unfunded} more have seats your points cannot cover` : ''}. Each flight is a separate award: book the hardest-to-find seat first.</p>`;
   }
 
@@ -325,41 +649,175 @@
     if (guard.isCurrent(token)) { lastStopover = r; renderStopover(r); }
   }
 
-  // ---------- hotels ----------
-  function hotelRow(h, idx) {
-    const stars = [h.stars ? `${h.stars}★` : '', h.rating ? `${h.rating.toFixed(1)} rating` : '', h.michelinKeys ? `${h.michelinKeys} MICHELIN Key${h.michelinKeys > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
-    const tag = { points: '<span class="tag">USE POINTS</span>', mix: '<span class="tag brand">POINTS + CASH</span>', cash: '<span class="tag muted">PAY CASH</span>', short: '<span class="tag warn">NOT ENOUGH POINTS</span>' }[h.verdict];
-    const extraTags = [
-      h.roomType === 'suite' ? '<span class="tag brand">SUITE</span>' : '',
-      h.valueRatio != null && h.valueRatio >= 1.5 ? `<span class="tag">${h.valueRatio.toFixed(1)}× VALUE</span>` : '',
-      h.cashDateEstimated ? '<span class="tag muted" title="Matched to Google Hotels cash rate for your anchor date">NEARBY-DATE CASH</span>' : '',
-      h.shortfallPoints > 0 ? `<span class="tag warn">SHORT ${fmt(h.shortfallPoints)} PTS</span>` : ''
-    ].filter(Boolean).join(' ');
-    const why = h.verdict === 'points' ? (h.savingsUsd != null ? `Saves about ${money(h.savingsUsd)} against cash${h.cpp != null ? ` (${h.cpp.toFixed(1)}¢/pt)` : ''}` : 'No cash rate known to compare')
-      : h.verdict === 'mix' ? `Points cover ${h.mix.pointsNights} of ${h.nights} nights (${fmt(h.mix.points)} pts)${h.mix.cashUsd != null ? `; the rest is about ${money(h.mix.cashUsd)}` : ''}`
-        : h.verdict === 'cash' ? (h.affordable ? `Cash is cheaper than your points are worth here${h.cpp != null ? ` (${h.cpp.toFixed(1)}¢/pt)` : ''}` : 'Your points cannot cover this stay') : 'Your points cannot cover this stay';
-    const pay = h.verdict === 'points' && h.plan.length ? `<div class="muted">${h.plan.map(s => (s.direct ? `Use ${fmt(s.fromPoints)} ${esc(s.toName)} points you hold` : `Transfer ${fmt(s.fromPoints)} ${esc(s.fromName)} → ${esc(s.toName)}`)).join(' · ')}</div>` : '';
-    return `<div class="fd-hotel"><div><h4>${esc(h.name)} ${tag} ${extraTags}</h4><div class="muted">${esc(h.programName)}${h.category ? ` · category ${esc(h.category)}` : ''}${stars ? ` · ${esc(stars)}` : ''} · ${esc(dayFmt(h.checkIn))} – ${esc(dayFmt(h.checkOut))}</div><div>${esc(why)}</div>${pay}</div>
-      <div class="fd-price"><b>${fmt(h.points)} pts</b>${h.estimated ? 'estimated · ' : ''}${fmt(h.pointsPerNight)}/night${h.cashUsd != null ? `<br>or ${h.cashDateEstimated ? '≈' : ''}${money(h.cashUsd)} cash` : ''}</div>
-      <div class="btnrow"><button type="button" class="btn small${h.verdict === 'points' ? ' primary' : ''}" data-fd="book-hotel" data-hotel="${idx}">How to Book</button>${link(h.bookUrl, `Open ${h.programName}`)}${link(h.cashUrl, 'See cash rates')}</div></div>`;
+  // ---------- Phase 4: hotels — scannable rows & instant filter chips ----------
+  function hotelVerdictPill(h) {
+    const cppTxt = h.cpp != null ? `${h.cpp.toFixed(1)}¢/pt` : '';
+    const saveTxt = h.savingsUsd != null && h.savingsUsd > 0 ? `Save ${money(h.savingsUsd)}` : '';
+    if (h.verdict === 'points') {
+      const great = h.valueTier === 'great' || (h.valueRatio != null && h.valueRatio >= 1.5);
+      return `<span class="vpill ${great ? 'great' : 'good'}">${great ? 'GREAT' : 'USE POINTS'}${cppTxt ? ` · ${cppTxt}` : ''}${saveTxt ? ` · ${saveTxt}` : ''}</span>`;
+    }
+    if (h.verdict === 'mix') return `<span class="vpill good">POINTS + CASH (${h.mix.pointsNights}/${h.nights}n)</span>`;
+    if (h.verdict === 'cash') return `<span class="vpill cash">PAY CASH${cppTxt ? ` · ${cppTxt}` : ''}</span>`;
+    return `<span class="vpill short">${h.shortfallPoints > 0 ? `SHORT ${shortPts(h.shortfallPoints)}` : 'SHORT'}</span>`;
+  }
+
+  function hotelBankPills(h) {
+    const pills = [];
+    if (h.affordable && h.plan?.length) {
+      const seen = new Set();
+      for (const s of h.plan) {
+        if (s.direct) {
+          if (!seen.has('direct')) { seen.add('direct'); pills.push('<span class="bank-pill direct">Held directly</span>'); }
+        } else if (!seen.has(s.from)) {
+          seen.add(s.from);
+          pills.push(`<span class="bank-pill">${esc(bankLabel(s.from) || s.fromName)}</span>`);
+        }
+      }
+    } else {
+      if (h.shortfallPoints > 0) pills.push(`<span class="bank-pill short">Short ${shortPts(h.shortfallPoints)} pts</span>`);
+      for (const b of (h.transferBanks || []).slice(0, 3)) pills.push(`<span class="bank-pill">${esc(bankLabel(b))}</span>`);
+    }
+    if (h.roomType === 'suite') pills.push('<span class="tag brand">SUITE</span>');
+    return pills.join('');
+  }
+
+  function filterAndSortHotels(r) {
+    const list = (r.hotels || []).filter(h => {
+      if (hotelFilter.scope === 'points' && h.verdict !== 'points') return false;
+      if (hotelFilter.scope === 'bookable' && !h.affordable && h.verdict !== 'mix') return false;
+      if (hotelFilter.suiteOnly && h.roomType !== 'suite') return false;
+      if (hotelFilter.chain && h.program !== hotelFilter.chain) return false;
+      if (hotelFilter.bank) {
+        const banks = new Set([...(h.fundingBanks || []), ...(h.transferBanks || [])]);
+        if (!banks.has(hotelFilter.bank)) return false;
+      }
+      return true;
+    });
+    const tier = h => (h.verdict === 'points' ? 0 : h.verdict === 'mix' ? 1 : h.verdict === 'cash' ? 2 : 3);
+    const cmp = {
+      balanced: (a, b) => tier(a) - tier(b) || (b.valueRatio ?? -1) * Math.log1p(Math.max(0, b.savingsUsd || 0)) - (a.valueRatio ?? -1) * Math.log1p(Math.max(0, a.savingsUsd || 0)) || a.points - b.points,
+      value: (a, b) => (b.valueRatio ?? -Infinity) - (a.valueRatio ?? -Infinity) || (b.cpp ?? -Infinity) - (a.cpp ?? -Infinity) || a.points - b.points,
+      points: (a, b) => Number(b.affordable) - Number(a.affordable) || a.points - b.points,
+      savings: (a, b) => (b.savingsUsd ?? -Infinity) - (a.savingsUsd ?? -Infinity) || a.points - b.points,
+      cash: (a, b) => (a.cashUsd ?? Infinity) - (b.cashUsd ?? Infinity) || a.points - b.points
+    };
+    list.sort(cmp[hotelFilter.sort] || cmp.balanced);
+    return list;
+  }
+
+  function renderHotelRow(h, idx, rawIdx) {
+    const isOpen = expandedHotels.has(h.id);
+    const stars = [h.stars ? `${h.stars}★` : '', h.rating ? `${h.rating.toFixed(1)}★ rated` : '', h.michelinKeys ? `${h.michelinKeys} MICHELIN` : ''].filter(Boolean).join(' · ');
+    const why = h.verdict === 'points'
+      ? (h.savingsUsd != null ? `Saves about ${money(h.savingsUsd)} vs ${h.cashDateEstimated ? '≈' : ''}${money(h.cashUsd)} cash (${h.cpp?.toFixed(1) || '—'}¢/pt vs your ${h.valueCents}¢ value)` : 'No cash rate available for comparison')
+      : h.verdict === 'mix'
+        ? `Points cover ${h.mix.pointsNights} of ${h.nights} nights (${fmt(h.mix.points)} pts)${h.mix.cashUsd != null ? `; cash for ${h.mix.cashNights}n ≈ ${money(h.mix.cashUsd)}` : ''}`
+        : h.verdict === 'cash'
+          ? (h.affordable ? `Cash (${money(h.cashUsd)}) beats your points value (${money(h.pointsValueUsd)})` : 'Short on points — cash rate shown for comparison')
+          : `Short ${fmt(h.shortfallPoints)} ${h.programName} points`;
+
+    return `<article class="award-row${idx === 0 && h.verdict === 'points' ? ' top-pick' : ''}${!h.affordable ? ' unfunded' : ''}${isOpen ? ' open' : ''}">
+      <div class="award-row-main" data-toggle-hotel="${esc(h.id)}">
+        <div class="ar-route">
+          <div class="ar-top"><span>${esc(h.name)}</span>${idx === 0 && h.verdict === 'points' ? '<span class="tag">BEST VALUE</span>' : ''}</div>
+          <div class="ar-times"><span>${esc(shortDay(h.checkIn))} – ${esc(shortDay(h.checkOut))} (${h.nights}n)</span>${stars ? `<span class="muted">· ${esc(stars)}</span>` : ''}</div>
+          <div class="ar-meta">${h.category ? `<span class="tag muted">Cat ${esc(h.category)}</span>` : ''}${h.cashDateEstimated ? '<span class="tag muted">Nearby-date cash</span>' : ''}${h.estimated ? '<span class="tag muted">Est. total</span>' : ''}</div>
+        </div>
+        <div class="ar-prog">
+          <div class="ar-prog-name">${esc(h.programName)}</div>
+          <div class="ar-pills">${hotelBankPills(h)}</div>
+        </div>
+        <div class="ar-right">
+          <div class="ar-cost">
+            <div class="ar-pts">${fmt(h.pointsPerNight)} <small>pts/n</small></div>
+            ${hotelVerdictPill(h)}
+            <div class="ar-sub">${fmt(h.points)} total${h.cashUsd != null ? ` · vs ${h.cashDateEstimated ? '≈' : ''}${money(h.cashUsd)} cash` : ''}</div>
+          </div>
+          <div class="ar-cta"><button type="button" class="btn small${h.verdict === 'points' ? ' primary' : ''}" data-fd="book-hotel" data-hotel="${rawIdx}">How to Book</button><span class="ar-chev" aria-hidden="true">▾</span></div>
+        </div>
+      </div>
+      <div class="award-detail"${isOpen ? '' : ' hidden'}>
+        <div style="font-size:13px">${esc(why)}</div>
+        ${planHtml(h.plan)}
+        <div class="btnrow">
+          <button type="button" class="btn small primary" data-fd="book-hotel" data-hotel="${rawIdx}">How to Book</button>
+          ${link(h.bookUrl, `Open ${shortProgram(h.programName)}`)}
+          ${link(h.cashUrl, 'See cash rates')}
+        </div>
+      </div>
+    </article>`;
   }
 
   function renderHotels(r) {
     const q = r.query;
     const watching = state.alerts.some(a => a.kind === 'hotel' && a.query?.destination === q.destination && a.query?.checkIn === q.checkIn);
-    const notes = [...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> so PointPilot can work out what you can afford.'] : []),
-      ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search live award rooms.'] : []),
+    const notes = [...(r.walletEmpty ? ['Add your point balances under <em>Wallet</em> so PointPilot can show what you can cover.'] : []),
+      ...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search award rooms.'] : []),
       ...(r.dataStatus.google === 'not-configured' ? ['Add a SerpApi key under <em>Settings</em> to compare cash rates.'] : []), ...r.dataStatus.warnings.map(esc)];
+
+    const bp = r.bestPoints;
+    const bc = r.bestCash;
+    const benchCls = bp ? ' great' : bc ? ' cash' : '';
+    const headlineHtml = bp
+      ? `<strong>${esc(bp.name)} · ${fmt(bp.points)} pts</strong>${bp.cashUsd != null ? `<span class="fd-bench-cash">vs ${money(bp.cashUsd)} cash</span>` : ''}${hotelVerdictPill(bp)}`
+      : `<strong>${esc(r.summary.headline)}</strong>`;
+
+    const bench = `<div class="card fd-bench${benchCls}">
+      <div class="fd-bench-main">
+        <div class="fd-bench-eyebrow">${esc(q.destination)} · ${esc(shortDay(q.checkIn))} – ${esc(shortDay(q.checkOut))} · ${esc(q.nights)}n${q.flexDays ? ` · ±${esc(q.flexDays)}d` : ''}${q.roomType !== 'standard' ? ` · ${esc(q.roomType)}` : ''}</div>
+        <div class="fd-bench-line">${headlineHtml}</div>
+        <div class="fd-bench-sub">${esc(r.summary.detail)}</div>
+      </div>
+      <div class="fd-bench-actions">
+        ${watching ? '<button type="button" class="btn small ghost" data-fd="alerts">✓ Watching</button>' : '<button type="button" class="btn small primary" data-fd="watch-hotel">🔔 Watch stay</button>'}
+      </div>
+    </div>`;
+
+    const allHotels = r.hotels || [];
+    const ptsCount = allHotels.filter(h => h.verdict === 'points').length;
+    const bookableCount = allHotels.filter(h => h.affordable || h.verdict === 'mix').length;
+    const hasSuites = allHotels.some(h => h.roomType === 'suite');
+    const chains = [...new Set(allHotels.map(h => h.program))].filter(Boolean);
+    const bankSet = new Set();
+    for (const h of allHotels) for (const b of [...(h.fundingBanks || []), ...(h.transferBanks || [])]) if (BANK_LABELS[b]) bankSet.add(b);
+    const banks = Object.keys(BANK_LABELS).filter(b => bankSet.has(b));
+    const chip = (label, attrs, active, extraCls = '') =>
+      `<button type="button" class="fchip${active ? ' active' : ''}${extraCls ? ` ${extraCls}` : ''}" ${attrs} aria-pressed="${active}">${label}</button>`;
+
+    const chipBar = allHotels.length
+      ? `<div class="chip-bar" id="fdHotelChipBar"><div class="chip-group">
+          ${chip(`All (${allHotels.length})`, 'data-hchip="scope" data-val="all"', hotelFilter.scope === 'all')}
+          ${ptsCount ? chip(`Use Points (${ptsCount})`, 'data-hchip="scope" data-val="points"', hotelFilter.scope === 'points') : ''}
+          ${bookableCount ? chip(`Bookable (${bookableCount})`, 'data-hchip="scope" data-val="bookable"', hotelFilter.scope === 'bookable') : ''}
+          ${hasSuites ? `<span class="chip-sep" aria-hidden="true"></span>${chip('Suites', 'data-hchip="suiteOnly"', hotelFilter.suiteOnly)}` : ''}
+          ${banks.length ? `<span class="chip-sep" aria-hidden="true"></span>${banks.map(b => chip(`<span class="dot-sm"></span>${esc(BANK_LABELS[b])}`, `data-hchip="bank" data-val="${esc(b)}"`, hotelFilter.bank === b, `bank-${b}`)).join('')}` : ''}
+          ${chains.length > 1 ? `<span class="chip-sep" aria-hidden="true"></span>${chains.map(c => chip(esc(CHAIN_LABELS[c] || c), `data-hchip="chain" data-val="${esc(c)}"`, hotelFilter.chain === c)).join('')}` : ''}
+          ${(hotelFilter.scope !== 'all' || hotelFilter.bank || hotelFilter.chain || hotelFilter.suiteOnly) ? '<button type="button" class="fchip" data-hchip="reset">Reset ×</button>' : ''}
+        </div>
+        <label class="chip-sort">Sort <select id="fdHotelSort" data-fsort="hotels"><option value="balanced"${hotelFilter.sort === 'balanced' ? ' selected' : ''}>Balanced</option><option value="value"${hotelFilter.sort === 'value' ? ' selected' : ''}>Best Value</option><option value="points"${hotelFilter.sort === 'points' ? ' selected' : ''}>Fewest Points</option><option value="savings"${hotelFilter.sort === 'savings' ? ' selected' : ''}>Biggest Savings</option><option value="cash"${hotelFilter.sort === 'cash' ? ' selected' : ''}>Lowest Cash</option></select></label></div>`
+      : '';
+
+    const visible = filterAndSortHotels(r);
+    const listHtml = visible.length
+      ? `<div class="card award-list"><div class="award-list-head"><span>Showing ${visible.length} award hotel${visible.length === 1 ? '' : 's'} · click a row for transfer steps &amp; details</span><span>Points/night vs. cash</span></div>${visible.map((h, i) => renderHotelRow(h, i, allHotels.indexOf(h))).join('')}</div>`
+      : (allHotels.length ? '<div class="card empty" style="margin-top:10px"><strong>No hotels match these filter chips</strong><div class="btnrow"><button type="button" class="btn small" data-hchip="reset">Reset filters</button></div></div>' : '');
+
+    const cashDrawer = r.cashDeals.length
+      ? `<details class="fd-drawer"><summary><span>Cheapest well-rated cash stays <span class="tag muted">${r.cashDeals.length}</span></span><span class="muted" style="font-size:12px">From ${money(r.cashDeals[0].totalUsd)} ▾</span></summary><div class="fd-drawer-body" style="padding:0">${r.cashDeals.map(c => `<div class="fd-hotel"><div><h4>${esc(c.name)}</h4><div class="muted">${[c.stars ? `${c.stars}★` : '', c.rating ? `${c.rating.toFixed(1)} rating${c.reviews ? ` (${fmt(c.reviews)} reviews)` : ''}` : ''].filter(Boolean).map(esc).join(' · ')}</div></div><div class="fd-price"><b>${money(c.totalUsd)}</b>${money(c.perNightUsd)}/night</div><div class="btnrow">${link(c.url, 'Google Hotels')}</div></div>`).join('')}</div></details>`
+      : '';
     const know = [...r.insights.map(esc), ...r.tips.map(t => `<b>${esc(t.title)}.</b> ${esc(t.text)}`)];
-    const filterInfo = [q.roomType !== 'standard' ? `${q.roomType} rooms` : '', q.programs?.length ? q.programs.join(', ') : '', q.hotelName ? `“${q.hotelName}”` : ''].filter(Boolean).join(' · ');
+    const tipsDrawer = know.length
+      ? `<details class="fd-drawer"><summary><span>Stay notes &amp; hotel tips <span class="tag muted">${know.length}</span></span><span class="muted" style="font-size:12px">Expand ▾</span></summary><div class="fd-drawer-body"><ul>${know.map(k => `<li>${k}</li>`).join('')}</ul></div></details>`
+      : '';
+
     el('fdResults').innerHTML = `
-      <div class="card fd-verdict"><div class="muted">${esc(q.destination)} · ${esc(dayFmt(q.checkIn))} – ${esc(dayFmt(q.checkOut))} · ${esc(q.nights)} night${q.nights > 1 ? 's' : ''}${q.flexDays ? ` · ± ${esc(q.flexDays)} days` : ''} · one room${filterInfo ? ` · ${esc(filterInfo)}` : ''}</div>
-        <h2>${esc(r.summary.headline)}</h2><p>${esc(r.summary.detail)}</p>
-        <div class="fd-watch${watching ? ' on' : ''}">${watching ? '<div><b>🔔 Watching this stay.</b> You will be notified when an award room you can fund appears.</div><button type="button" class="btn small ghost" data-fd="alerts">Manage alerts</button>' : `<div><b>${r.watch.suggested ? 'No award room you can fund yet.' : 'Want a better rate?'}</b> PointPilot can keep checking and notify you when new award rooms appear.</div><button type="button" class="btn primary small" data-fd="watch-hotel">🔔 Watch this stay</button>`}</div></div>
+      ${bench}
       ${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}
-      ${r.hotels.length ? `<div class="card fd-list"><h3>Award rooms (${esc(q.rank || 'balanced')} rank)</h3>${r.hotels.map((h, idx) => hotelRow(h, idx)).join('')}</div>` : ''}
-      ${r.cashDeals.length ? `<div class="card fd-list"><h3>Cheapest well-rated cash stays</h3>${r.cashDeals.map(c => `<div class="fd-hotel"><div><h4>${esc(c.name)}</h4><div class="muted">${[c.stars ? `${c.stars}★` : '', c.rating ? `${c.rating.toFixed(1)} rating${c.reviews ? ` (${fmt(c.reviews)} reviews)` : ''}` : ''].filter(Boolean).map(esc).join(' · ')}</div></div><div class="fd-price"><b>${money(c.totalUsd)}</b>${money(c.perNightUsd)}/night</div><div class="btnrow">${link(c.url, 'See on Google Hotels')}</div></div>`).join('')}</div>` : ''}
-      ${know.length ? `<div class="card fd-know"><h3>What to know for this stay</h3><ul>${know.map(k => `<li>${k}</li>`).join('')}</ul></div>` : ''}
+      ${chipBar}
+      ${listHtml}
+      ${cashDrawer}
+      ${tipsDrawer}
       <p class="muted fd-meta">Checked ${fmt(r.counts.awardRooms)} award rooms and ${fmt(r.counts.cashOffers)} cash rates in ${(r.tookMs / 1000).toFixed(1)}s. <button type="button" class="btn small ghost" data-fd="advanced">Multi-room &amp; stay plan in Exact Search</button></p>`;
   }
 
@@ -380,6 +838,8 @@
     const r = await api('/api/finder/hotels', { method: 'POST', body, signal: token.signal });
     if (!guard.isCurrent(token)) return;
     lastHotels = r;
+    expandedHotels.clear();
+    hotelFilter = { scope: 'all', bank: '', chain: '', suiteOnly: false, sort: body.rank === 'cost' ? 'cash' : (body.rank || 'balanced') };
     renderHotels(r);
   }
 
@@ -391,7 +851,6 @@
     const activeCount = bonuses.length + buys.length;
     if (el('navBonusBadge')) { el('navBonusBadge').textContent = String(activeCount); el('navBonusBadge').hidden = !activeCount; }
 
-    // Compact 1-line strip on Search home screen
     if (el('fdOpps')) {
       if (activeCount > 0) {
         const preview = bonuses.slice(0, 2).map(b => b.title).join(' · ') || buys[0].title;
@@ -430,10 +889,10 @@
 
   function renderExplore(r) {
     const q = r.query;
-    const head = `<div class="card fd-verdict"><div class="muted">From ${esc(q.originsText)} · ${esc(dayFmt(q.earliest))} – ${esc(dayFmt(q.latest))} · ${q.tripType === 'one-way' ? 'one way' : `about ${esc(q.nights)} nights`} · ${esc(q.cabin)} · ${esc(q.travelers)} traveler${q.travelers > 1 ? 's' : ''}</div>
-      <h2>${r.results.length ? `Your points reach ${r.results.length} of ${r.searched} destinations checked.` : 'No destination is bookable with your points in this window.'}</h2>
-      <p>${r.results.length ? 'Cheapest first, counting your points at your own values plus fees. Pick one to inspect every way to pay.' : 'Try another month, a different region or cabin, or add balances under Wallet.'}</p></div>`;
-    const notes = [...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search live award space.'] : []), ...r.dataStatus.warnings.map(esc)];
+    const head = `<div class="card fd-bench"><div class="fd-bench-main"><div class="fd-bench-eyebrow">From ${esc(q.originsText)} · ${esc(shortDay(q.earliest))} – ${esc(shortDay(q.latest))} · ${q.tripType === 'one-way' ? 'One way' : `~${esc(q.nights)}n`} · ${esc(q.cabin)} · ${esc(q.travelers)} pax</div>
+      <div class="fd-bench-line"><strong>${r.results.length ? `Your points reach ${r.results.length} of ${r.searched} destinations` : 'No bookable destination in this window'}</strong></div>
+      <div class="fd-bench-sub">${r.results.length ? 'Cheapest first at your point values + fees. Click any destination to open full award rows.' : 'Try another month, region, or cabin, or add balances under Wallet.'}</div></div></div>`;
+    const notes = [...(r.dataStatus.api === 'not-configured' ? ['Add a seats.aero key under <em>Settings</em> to search award space.'] : []), ...r.dataStatus.warnings.map(esc)];
     el('exResults').innerHTML = `${head}${notes.length ? `<div class="note">${notes.join('<br>')}</div>` : ''}
       <div class="fd-grid">${r.results.map((x, i) => `<button type="button" class="card fd-dest" data-dest="${esc(x.destination)}" data-i="${i}"><span class="muted">${esc(x.regionLabel)}</span><b>${esc(x.label)}</b>
         <span class="fd-big">${fmt(x.points)} pts <small>+ ${money(x.feesUsd)}</small></span>
@@ -496,6 +955,7 @@
         setMode(isHotel ? 'hotels' : 'flights');
         if (isHotel && el('fdHotelProgram')) el('fdHotelProgram').value = target;
         else if (!isHotel && el('fdProgram')) el('fdProgram').value = target;
+        syncFilterCount();
         showView('finder');
         el('fdDestination')?.focus();
         toast(`${isHotel ? 'Hotel chain' : 'Program'} filter set to match your transfer bonus — enter a ${isHotel ? 'city' : 'destination'} to search.`);
@@ -528,76 +988,164 @@
     });
   }
 
+  el('fdResults').addEventListener('change', e => {
+    const sortSel = e.target.closest('[data-fsort]');
+    if (!sortSel) return;
+    if (sortSel.dataset.fsort === 'flights' && last) {
+      flightFilter.sort = sortSel.value;
+      renderFlights(last);
+    } else if (sortSel.dataset.fsort === 'hotels' && lastHotels) {
+      hotelFilter.sort = sortSel.value;
+      renderHotels(lastHotels);
+    }
+  });
+
   el('fdResults').addEventListener('click', async e => {
+    // View switcher: List vs Calendar Grid
+    const viewBtn = e.target.closest('[data-fdview]');
+    if (viewBtn && last) {
+      flightView = viewBtn.dataset.fdview;
+      renderFlights(last);
+      return;
+    }
+    // Matrix direction toggle
+    const dirBtn = e.target.closest('[data-mdir]');
+    if (dirBtn && last) {
+      matrixDir = dirBtn.dataset.mdir;
+      renderFlights(last);
+      return;
+    }
+    // Matrix cell click -> filter list to that date & program
+    const mcell = e.target.closest('[data-mcell-date]');
+    if (mcell && last) {
+      selectedDay = mcell.dataset.mcellDate;
+      flightFilter.program = mcell.dataset.mcellProg || '';
+      if (mcell.classList.contains('unfunded')) flightFilter.scope = 'all';
+      flightView = 'list';
+      renderFlights(last);
+      return;
+    }
+    // Instant flight filter chips
+    const fchip = e.target.closest('[data-fchip]');
+    if (fchip && last) {
+      const k = fchip.dataset.fchip, v = fchip.dataset.val;
+      if (k === 'scope') flightFilter.scope = v;
+      else if (k === 'bank') flightFilter.bank = flightFilter.bank === v ? '' : v;
+      else if (k === 'nonstop') flightFilter.nonstop = !flightFilter.nonstop;
+      else if (k === 'lowFees') flightFilter.lowFees = !flightFilter.lowFees;
+      else if (k === 'fullCabin') flightFilter.fullCabin = !flightFilter.fullCabin;
+      else if (k === 'reset') {
+        selectedDay = null;
+        flightFilter = { ...flightFilter, bank: '', program: '', nonstop: false, lowFees: false, fullCabin: false };
+      }
+      renderFlights(last);
+      return;
+    }
+    // Instant hotel filter chips
+    const hchip = e.target.closest('[data-hchip]');
+    if (hchip && lastHotels) {
+      const k = hchip.dataset.hchip, v = hchip.dataset.val;
+      if (k === 'scope') hotelFilter.scope = v;
+      else if (k === 'bank') hotelFilter.bank = hotelFilter.bank === v ? '' : v;
+      else if (k === 'chain') hotelFilter.chain = hotelFilter.chain === v ? '' : v;
+      else if (k === 'suiteOnly') hotelFilter.suiteOnly = !hotelFilter.suiteOnly;
+      else if (k === 'reset') hotelFilter = { ...hotelFilter, scope: 'all', bank: '', chain: '', suiteOnly: false };
+      renderHotels(lastHotels);
+      return;
+    }
+    // Date strip tile click
     const dayBtn = e.target.closest('[data-fd-day]');
     if (dayBtn && last) {
       selectedDay = selectedDay === dayBtn.dataset.fdDay ? null : dayBtn.dataset.fdDay;
       renderFlights(last);
       return;
     }
+    // Explicit button actions take priority over row expand
     const actionBtn = e.target.closest('[data-fd]');
     const action = actionBtn?.dataset.fd;
-    if (!action) return;
-    if (action === 'clear-day' && last) { selectedDay = null; renderFlights(last); return; }
-    if (action === 'alerts') return showView('alerts');
-    if (action === 'explore') {
-      if (el('exOrigins') && el('fdOrigins').value.trim()) el('exOrigins').value = el('fdOrigins').value.trim();
-      if (el('exCabin')) el('exCabin').value = el('fdCabin').value;
-      if (el('exTravelers')) el('exTravelers').value = el('fdTravelers').value;
-      showView('hub-deals', { tab: 'explore' });
-      return runExplore();
-    }
-    if (action === 'pick-opt') {
-      handoffToExact({ depart: actionBtn.dataset.depart || null, ret: actionBtn.dataset.ret || null, program: actionBtn.dataset.prog || null, runNow: true });
-      return;
-    }
-    if (action === 'book-guide' && last) {
-      const o = last.options[Number(actionBtn.dataset.opt)];
-      if (o && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'flight', travelers: last.query.travelers, cabin: last.query.cabin, legs: o.legs, plan: o.plan }, actionBtn);
-      return;
-    }
-    if (action === 'book-stopover' && lastStopover) {
-      const x = lastStopover.results[Number(actionBtn.dataset.stop)];
-      if (x && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'flight', travelers: lastStopover.query.travelers, cabin: lastStopover.query.cabin, legs: x.legs, plan: x.plan }, actionBtn);
-      return;
-    }
-    if (action === 'book-hotel' && lastHotels) {
-      const h = lastHotels.hotels[Number(actionBtn.dataset.hotel)];
-      if (h && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'hotel', hotel: h, plan: h.plan || [] }, actionBtn);
-      return;
-    }
-    try {
-      if (action === 'advanced') {
-        handoffToExact({ depart: last?.best?.depart || null, ret: last?.best?.return || null, runNow: false });
+    if (action) {
+      if (action === 'clear-day' && last) { selectedDay = null; flightFilter.program = ''; renderFlights(last); return; }
+      if (action === 'alerts') return showView('alerts');
+      if (action === 'explore') {
+        if (el('exOrigins') && el('fdOrigins').value.trim()) el('exOrigins').value = el('fdOrigins').value.trim();
+        if (el('exCabin')) el('exCabin').value = el('fdCabin').value;
+        if (el('exTravelers')) el('exTravelers').value = el('fdTravelers').value;
+        showView('hub-deals', { tab: 'explore' });
+        return runExplore();
+      }
+      if (action === 'pick-opt') {
+        handoffToExact({ depart: actionBtn.dataset.depart || null, ret: actionBtn.dataset.ret || null, program: actionBtn.dataset.prog || null, runNow: true });
         return;
       }
-      if (action === 'booked' && last) {
-        const o = last.options[Number(actionBtn.dataset.opt)];
-        const legs = o.legs.filter(l => l.pay === 'points');
-        for (const l of legs) {
-          if (state.alerts.some(a => a.kind === 'rebook' && a.query?.origins === l.origin && a.query?.destination === l.destination && a.query?.departDate === l.date && a.program === l.program)) continue;
-          state.alerts.unshift(await api('/api/alerts', { method: 'POST', body: { kind: 'rebook', program: l.program, origin: l.origin, destination: l.destination, date: l.date, cabin: last.query.cabin, travelers: last.query.travelers, paidPoints: l.pointsPerTraveler, paidTaxes: l.taxesPerTraveler || 0, title: `Booked ${l.origin}→${l.destination} ${shortDay(l.date)} · ${l.programName}` } }));
+      if ((action === 'book-deal' || action === 'book-guide') && last) {
+        const o = actionBtn.dataset.dealId ? dealById(last, actionBtn.dataset.dealId) : last.options[Number(actionBtn.dataset.opt)];
+        if (o && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'flight', travelers: last.query.travelers, cabin: last.query.cabin, legs: o.legs, plan: o.plan }, actionBtn);
+        return;
+      }
+      if (action === 'book-stopover' && lastStopover) {
+        const x = lastStopover.results[Number(actionBtn.dataset.stop)];
+        if (x && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'flight', travelers: lastStopover.query.travelers, cabin: lastStopover.query.cabin, legs: x.legs, plan: x.plan }, actionBtn);
+        return;
+      }
+      if (action === 'book-hotel' && lastHotels) {
+        const h = lastHotels.hotels[Number(actionBtn.dataset.hotel)];
+        if (h && window.PPBookingGuide) window.PPBookingGuide.open({ kind: 'hotel', hotel: h, plan: h.plan || [] }, actionBtn);
+        return;
+      }
+      try {
+        if (action === 'advanced') {
+          handoffToExact({ depart: last?.best?.depart || null, ret: last?.best?.return || null, runNow: false });
+          return;
         }
-        renderAlerts(); renderKPIs();
-        return toast(`Watching ${legs.length} booked flight${legs.length > 1 ? 's' : ''}. You will be notified if the points price drops.`);
-      }
-      if (action === 'watch' && last) { await createWatch(last, Number(el('fdTarget').value) || null, false); renderFlights(last); }
-      if (action === 'watch-hotel' && lastHotels) {
-        const q = lastHotels.query;
-        const alert = await api('/api/alerts', { method: 'POST', body: { kind: 'hotel', destination: q.destination, checkIn: q.checkIn, checkOut: q.checkOut, flexDays: q.flexDays, roomType: q.roomType || 'standard', title: `${q.destination} stay · ${shortDay(q.checkIn)}` } });
-        state.alerts.unshift(alert); renderAlerts(); renderKPIs(); renderHotels(lastHotels);
-        toast('Watching this stay.');
-      }
-    } catch (err) { toast(err.message); }
+        if ((action === 'booked-deal' || action === 'booked') && last) {
+          const o = action === 'booked-deal' ? dealById(last, actionBtn.dataset.dealId) : last.options[Number(actionBtn.dataset.opt)];
+          const legs = (o?.legs || []).filter(l => l.pay === 'points');
+          for (const l of legs) {
+            if (state.alerts.some(a => a.kind === 'rebook' && a.query?.origins === l.origin && a.query?.destination === l.destination && a.query?.departDate === l.date && a.program === l.program)) continue;
+            state.alerts.unshift(await api('/api/alerts', { method: 'POST', body: { kind: 'rebook', program: l.program, origin: l.origin, destination: l.destination, date: l.date, cabin: last.query.cabin, travelers: last.query.travelers, paidPoints: l.pointsPerTraveler, paidTaxes: l.taxesPerTraveler || 0, title: `Booked ${l.origin}→${l.destination} ${shortDay(l.date)} · ${l.programName}` } }));
+          }
+          renderAlerts(); renderKPIs();
+          return toast(`Watching ${legs.length} booked flight${legs.length > 1 ? 's' : ''}. You will be notified if the points price drops.`);
+        }
+        if (action === 'watch' && last) { await createWatch(last, Number(el('fdTarget')?.value) || null, false); renderFlights(last); return; }
+        if (action === 'watch-hotel' && lastHotels) {
+          const q = lastHotels.query;
+          const alert = await api('/api/alerts', { method: 'POST', body: { kind: 'hotel', destination: q.destination, checkIn: q.checkIn, checkOut: q.checkOut, flexDays: q.flexDays, roomType: q.roomType || 'standard', title: `${q.destination} stay · ${shortDay(q.checkIn)}` } });
+          state.alerts.unshift(alert); renderAlerts(); renderKPIs(); renderHotels(lastHotels);
+          toast('Watching this stay.');
+        }
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    // Expand / collapse scannable row
+    if (e.target.closest('a, button, select, input')) return;
+    const rowToggle = e.target.closest('[data-toggle-row]');
+    if (rowToggle && last) {
+      const id = rowToggle.dataset.toggleRow;
+      if (expandedRows.has(id)) expandedRows.delete(id); else expandedRows.add(id);
+      renderFlights(last);
+      return;
+    }
+    const hotelToggle = e.target.closest('[data-toggle-hotel]');
+    if (hotelToggle && lastHotels) {
+      const id = hotelToggle.dataset.toggleHotel;
+      if (expandedHotels.has(id)) expandedHotels.delete(id); else expandedHotels.add(id);
+      renderHotels(lastHotels);
+    }
   });
 
   el('fdSearch').onclick = () => run(false);
   if (el('fdForceRefresh')) el('fdForceRefresh').onclick = () => run(true);
   if (el('exSearch')) el('exSearch').onclick = () => runExplore();
+  if (el('fdMoreFilters')) {
+    el('fdMoreFilters').addEventListener('change', syncFilterCount);
+    el('fdMoreFilters').addEventListener('input', syncFilterCount);
+  }
   if (el('fdSeatProduct')) {
     el('fdSeatProduct').addEventListener('change', () => {
       const p = productOf?.(el('fdSeatProduct').value);
       if (p) el('fdCabin').value = p.cabin;
+      syncFilterCount();
     });
   }
   document.querySelectorAll('[data-fdmode]').forEach(b => { b.onclick = () => { if (b.dataset.fdmode !== 'exact') el('fdResults').innerHTML = ''; setMode(b.dataset.fdmode); }; });
