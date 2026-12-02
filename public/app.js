@@ -78,38 +78,47 @@ async function load() {
 async function refreshHealth() {
   const h = await api('/api/health');
   const live = h.liveData === 'seats.aero';
+  state.liveApiConfigured = live;
   $('statusPill').innerHTML = `<span class="dot" style="background:${live ? '#10b981' : '#f59e0b'}"></span>${live ? 'Live data: seats.aero' : 'Manual data only'}`;
   $('modeLabel').textContent = live ? 'Live award data' : 'Manual data only';
-  $('modeHint').textContent = live ? `Flights + hotels · ${h.apiCallsToday} flight / ${h.roomsCallsToday} hotel API calls today` : 'Add a seats.aero key in Data & System for live availability.';
+  $('modeHint').textContent = live ? `Flights + hotels · ${h.apiCallsToday} flight / ${h.roomsCallsToday} hotel API calls today` : 'Add a seats.aero key in Settings for live availability.';
   $('liveDot').style.background = live ? '#10b981' : '#f59e0b';
   $('sysHistory').textContent = `${fmt(h.awardObservations)} observations`;
   $('sysTransfer').textContent = `Updated ${h.reference.lastUpdated} (${h.reference.origin})`;
   $('apiCalls').textContent = `${fmt(h.apiCallsToday)} flights · ${fmt(h.roomsCallsToday)} hotels`;
   state.cashData = h.cashData;
   $('useGoogle').disabled = !h.cashData?.google;
-  $('useGoogleWrap').title = h.cashData?.google ? `${h.serpCallsThisMonth} of 250 free SerpApi searches used this month` : 'Add a SerpApi key under Data & System';
+  $('useGoogleWrap').title = h.cashData?.google ? `${h.serpCallsThisMonth} of 250 free SerpApi searches used this month` : 'Add a SerpApi key under Settings';
   const info = desktop ? await desktop.appInfo() : null;
   $('sysDataDir').textContent = info?.dataDir || h.dataDir;
   if (info && !info.packaged) renderUpdateStatus({ status: 'unavailable', message: 'Development build — automatic updates run in the installed app.' });
   else if (!desktop) renderUpdateStatus({ status: 'unavailable', message: 'Running in a browser — updates apply to the desktop app.' });
   else renderUpdateStatus({ status: 'idle', version: info.version });
+  window.PPFinder?.syncOnboarding?.();
 }
 
 function fillProgramSelects() {
   const opts = kind => state.programs.filter(p => !kind || kind.includes(p.kind)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  $('manualProgram').innerHTML = opts(['airline']);
-  $('manualHotelProgram').innerHTML = opts(['hotel']);
-  $('histProgram').innerHTML = '<option value="">All programs</option>' + opts();
-  $('purchaseProgram').innerHTML = '<option value="">Choose a program</option>' + opts(['airline']);
-  $('expirationProgram').innerHTML = '<option value="">Choose a program</option>' + opts();
+  const setKeep = (id, html) => { const s = $(id); if (!s) return; const prev = s.value; s.innerHTML = html; if (prev && [...s.options].some(o => o.value === prev)) s.value = prev; };
+  setKeep('manualProgram', opts(['airline']));
+  setKeep('manualHotelProgram', opts(['hotel']));
+  setKeep('histProgram', '<option value="">All programs</option>' + opts());
+  setKeep('purchaseProgram', '<option value="">Choose a program</option>' + opts(['airline']));
+  setKeep('expirationProgram', '<option value="">Choose a program</option>' + opts());
+  setKeep('fdProgram', '<option value="">All programs</option>' + opts(['airline']));
+  setKeep('exProgram', '<option value="">All programs</option>' + opts(['airline']));
+  setKeep('fdHotelProgram', '<option value="">All chains</option>' + opts(['hotel']));
+  setKeep('advProgram', state.product === 'hotels' ? '<option value="">All chains</option>' + opts(['hotel']) : '<option value="">All programs</option>' + opts(['airline']));
 }
 
 function renderExpirations() {
   const list = $('expirationList');
   if (!list) return;
   const entries = [...(state.settings?.pointExpirations || [])].sort((a, b) => a.expiresOn.localeCompare(b.expiresOn));
-  if (!entries.length) { list.innerHTML = '<p class="muted">No expiration dates tracked yet.</p>'; return; }
   const today = new Date(); today.setHours(0, 0, 0, 0);
+  const urgent = entries.filter(x => Math.ceil((Date.parse(`${x.expiresOn}T00:00:00`) - today.getTime()) / 86400000) <= 90).length;
+  if ($('wExpBadge')) { $('wExpBadge').textContent = String(urgent); $('wExpBadge').hidden = !urgent; }
+  if (!entries.length) { list.innerHTML = '<p class="muted">No expiration dates tracked yet.</p>'; return; }
   list.innerHTML = entries.map(x => {
     const days = Math.ceil((Date.parse(`${x.expiresOn}T00:00:00`) - today.getTime()) / 86400000);
     const badge = days < 0 ? `<span class="tag warn">Expired ${Math.abs(days)}d ago</span>` : days <= 30 ? `<span class="tag warn">${days === 0 ? 'Expires today' : `Expires in ${days}d`}</span>` : `<span class="tag muted">${days} days</span>`;
@@ -210,9 +219,11 @@ $('purchaseOffersList').addEventListener('click', async e => {
 // ---------- wallet ----------
 function renderKPIs() {
   const b = state.user.balances;
+  const activeAlerts = state.alerts.filter(a => a.active !== false).length;
   $('kpiTotal').textContent = fmt(b.filter(x => Number(x.balance) > 0).length);
   $('kpiFlex').textContent = fmt(b.filter(x => x.type === 'bank').reduce((s, x) => s + Number(x.balance || 0), 0));
-  $('kpiAlerts').textContent = state.alerts.filter(a => a.active !== false).length;
+  $('kpiAlerts').textContent = activeAlerts;
+  if ($('navAlertBadge')) { $('navAlertBadge').textContent = String(activeAlerts); $('navAlertBadge').hidden = !activeAlerts; }
 }
 
 // Typical valuations (¢/pt) used as the starting value when a program is added. Users can edit them.
@@ -230,11 +241,17 @@ const pointValue = b => (Number(b.balance) || 0) * (Number(b.cpp) || 0) / 100;
 
 function renderWalletSummary() {
   const b = state.user.balances;
-  $('discoverWalletNote').hidden = b.some(x => Number(x.balance) > 0);
+  const fundedCount = b.filter(x => Number(x.balance) > 0).length;
+  const totalValue = b.reduce((s, x) => s + pointValue(x), 0);
+  $('discoverWalletNote').hidden = fundedCount > 0;
   $('wTotal').textContent = fmt(b.reduce((s, x) => s + (Number(x.balance) || 0), 0));
   $('wPrograms').textContent = `${b.length} program${b.length === 1 ? '' : 's'}`;
-  $('wValue').textContent = money(b.reduce((s, x) => s + pointValue(x), 0));
+  $('wValue').textContent = money(totalValue);
   $('wFlex').textContent = fmt(b.filter(x => x.type === 'bank').reduce((s, x) => s + (Number(x.balance) || 0), 0));
+  if ($('topWalletPill')) {
+    $('topWalletPill').hidden = false;
+    $('topWalletPill').textContent = fundedCount ? `Wallet: ${fundedCount} program${fundedCount === 1 ? '' : 's'} · ${money(totalValue)} est.` : 'Wallet: add points';
+  }
   for (const g of WALLET_GROUPS) {
     const el = document.querySelector(`[data-group-total="${g.kind}"]`);
     if (!el) continue;
@@ -242,6 +259,7 @@ function renderWalletSummary() {
     el.textContent = rows.length ? `${fmt(rows.reduce((s, x) => s + (Number(x.balance) || 0), 0))} pts · ${money(rows.reduce((s, x) => s + pointValue(x), 0))}` : '';
   }
   document.querySelectorAll('[data-value-for]').forEach(el => { const x = b[Number(el.dataset.valueFor)]; if (x) el.textContent = money(pointValue(x)); });
+  window.PPFinder?.syncOnboarding?.();
 }
 
 function renderWallet() {
@@ -419,7 +437,10 @@ async function loadProducts() {
     state.products = products;
     const group = cabin => products.filter(p => p.cabin === cabin)
       .map(p => `<option value="${esc(p.key)}">${esc(p.airline)}: ${esc(p.product)}${p.score >= 5 ? ' ★' : ''}${p.certainty === 'varies' ? ' (some aircraft)' : ''}</option>`).join('');
-    $('productHunt').innerHTML = `<option value="">Any seat</option><optgroup label="First class">${group('first')}</optgroup><optgroup label="Business class">${group('business')}</optgroup>`;
+    const html = `<option value="">Any seat</option><optgroup label="First class">${group('first')}</optgroup><optgroup label="Business class">${group('business')}</optgroup>`;
+    $('productHunt').innerHTML = html;
+    if ($('fdSeatProduct')) $('fdSeatProduct').innerHTML = html;
+    if ($('acProduct')) $('acProduct').innerHTML = `<option value="">Any flight / seat</option><optgroup label="First class">${group('first')}</optgroup><optgroup label="Business class">${group('business')}</optgroup>`;
   } catch { /* optional feature */ }
 }
 $('productHunt').addEventListener('change', () => {
@@ -430,12 +451,17 @@ const productOf = key => state.products?.find(p => p.key === key) || null;
 const optHasProduct = (o, p) => Boolean(p && o.flight && (!o.cabin || o.cabin === p.cabin) && (o.flight.segments || []).some(s => s.carrier === p.carrier && s.seat?.type === p.product));
 
 function currentQuery() {
+  const prog = $('advProgram')?.value || '';
+  const carrier = $('advCarrier')?.value.trim() || '';
   return {
     product: state.product === 'flights' ? $('productHunt').value || null : null,
     origins: $('origins').value, destination: $('destination').value.trim(),
     departDate: $('dateFrom').value, returnDate: $('dateTo').value || null,
     flexDays: Number($('flex').value), cabin: $('cabin').value, travelers: Number($('travelers').value),
-    nonstopOnly: $('directOnly').checked, preserveFlexible: $('keepFlexible').checked, rank: $('rank').value
+    nonstopOnly: $('directOnly').checked, preserveFlexible: $('keepFlexible').checked, rank: $('rank').value,
+    ...(prog ? { programs: [prog] } : {}),
+    ...(carrier ? { carriers: carrier } : {}),
+    ...(state.forceRefresh ? { bypassCache: true } : {})
   };
 }
 
@@ -847,7 +873,7 @@ async function renderAwardSummary() {
       ${!isRec && award.recIds.size ? '<button class="btn small" data-action="reset-rec">Back to recommended</button>' : ''}</div>
     <div class="summary-legs">${summaryLeg(out, 'Outbound')}${hasReturn ? summaryLeg(back, 'Return') : ''}</div>
     <div id="awFunding"></div><div id="cashCompare"></div>
-    <div class="btnrow"><button class="btn primary" id="awAddBuilder" data-action="add-builder"${out && award.pair.ok ? '' : ' disabled'}${award.pair.ok ? '' : ` title="${esc(award.pair.reason)}"`}><svg class="icon"><use href="#i-map"/></svg>Add to Trip Builder</button><button class="btn" data-action="compare-cash" disabled><svg class="icon"><use href="#i-tag"/></svg>Compare purchase vs cash</button><button class="btn" data-action="monitor-open"><svg class="icon"><use href="#i-bell"/></svg>Set an alert</button></div>
+    <div class="btnrow"><button class="btn primary" id="awBookGuide" data-action="book-guide" disabled>How to Book</button><button class="btn" id="awAddBuilder" data-action="add-builder"${out && award.pair.ok ? '' : ' disabled'}${award.pair.ok ? '' : ` title="${esc(award.pair.reason)}"`}><svg class="icon"><use href="#i-map"/></svg>Add to Trip Builder</button><button class="btn" data-action="compare-cash" disabled><svg class="icon"><use href="#i-tag"/></svg>Compare purchase vs cash</button><button class="btn" data-action="monitor-open"><svg class="icon"><use href="#i-bell"/></svg>Set an alert</button></div>
     <div id="awAlertPanel" class="note" hidden>
       <strong>Alert me when…</strong>
       <div class="btnrow" style="margin-top:8px">
@@ -881,6 +907,7 @@ async function renderAwardSummary() {
     if (!r.affordable) { $('awHeadline').textContent = r.fundingStatus === 'search-limited' ? 'Funding could not be confirmed' : 'Not covered by your current points'; $('awFunding').innerHTML = `<div class="warnbox">${esc(r.reason)} You can still add these flights to your Trip Builder as a draft, or compare the cost to buy the target program points with the cash fare.</div>`; const add = $('awAddBuilder'); if (add) add.textContent = 'Add draft to Trip Builder'; state.bestTrip = null; return; }
     const t = r.trip;
     const add = $('awAddBuilder'); if (add) add.textContent = 'Add to Trip Builder';
+    const guideBtn = $('awBookGuide'); if (guideBtn) guideBtn.disabled = false;
     state.bestTrip = t;
     $('awHeadline').textContent = `${fmt(t.totalSourcePoints)} points + ${money(t.taxesUsd)} for ${t.travelers} traveler${t.travelers > 1 ? 's' : ''}${hasReturn && !back ? ' (outbound only so far)' : ''}`;
     $('kpiScore').textContent = money(t.effectiveCostUsd);
@@ -977,9 +1004,14 @@ async function upgradeSeatMaps(root) {
 }
 
 function currentHotelQuery() {
+  const prog = $('advProgram')?.value || '';
+  const hotelName = $('advHotelName')?.value.trim() || '';
   const q = {
     destination: $('destination').value.trim(), checkIn: $('dateFrom').value, checkOut: $('dateTo').value || null,
-    flexDays: Number($('flex').value), roomType: $('cabin').value, rank: $('rank').value, preserveFlexible: $('keepFlexible').checked
+    flexDays: Number($('flex').value), roomType: $('cabin').value, rank: $('rank').value, preserveFlexible: $('keepFlexible').checked,
+    ...(prog ? { programs: [prog] } : {}),
+    ...(hotelName ? { hotelName } : {}),
+    ...(state.forceRefresh ? { bypassCache: true } : {})
   };
   // One room for two adults is the long-standing default and sends nothing extra. Anything else is explicit.
   const built = buildRooms(roomsState.rows);
@@ -1468,6 +1500,28 @@ $('results').addEventListener('click', async e => {
   if (action === 'more') { award.show[btn.dataset.leg] += 25; renderColumns(); return; }
   if (action === 'reset-rec') { const ids = award.r.recommended?.ids || []; award.sel = { Outbound: ids[0] || null, Return: ids[1] || null }; state.bestTrip = null; renderColumns(); renderAwardSummary(); return; }
   if (action === 'clear-filters') { ['fMaxPts', 'fMaxFees', 'fMaxHours', 'fStops', 'fDepart', 'fSeat', 'fProgram', 'fProduct'].forEach(id => { $(id).value = ''; }); renderColumns(); return; }
+  if (action === 'book-guide' && state.bestTrip && window.PPBookingGuide) {
+    const t = state.bestTrip;
+    const legs = t.legs.map(l => {
+      const deep = (l.bookingLinks || []).find(x => x.primary) || (l.bookingLinks || [])[0];
+      return {
+        dir: l.leg || 'Flight', pay: 'points', origin: l.origin, destination: l.destination,
+        date: l.flight?.depart?.date || l.date, departTime: l.flight?.depart?.time || null, arriveTime: l.flight?.arrive?.time || null,
+        flightNumbers: l.flight?.flightNumbers || [], airlines: l.airlines || null,
+        program: l.program, programName: l.programName || programLabel(l.program),
+        pointsPerTraveler: l.pointsPerTraveler || l.mileageCost, taxesPerTraveler: l.totalTaxes ?? null,
+        taxesEstimated: Boolean(l.taxesMissing), taxesCurrency: l.taxesCurrency || null, taxesConvertedFrom: l.taxesConvertedFrom || null,
+        seats: l.remainingSeats ?? null, mixedCabinPct: l.flight?.mixedCabinPct ?? null, bookUrl: deep?.url || null
+      };
+    });
+    const plan = (t.sources || []).map(s => ({
+      from: s.from, fromName: programLabel(s.from), fromPoints: s.fromPoints,
+      to: s.targetProgram, toName: programLabel(s.targetProgram), toPoints: s.targetPoints,
+      direct: Boolean(s.direct), days: s.days || 0, bonusPct: s.bonusPct ? Math.round(s.bonusPct * 100) : 0
+    }));
+    window.PPBookingGuide.open({ kind: 'flight', travelers: t.travelers, cabin: award.r?.query?.cabin || t.legs[0]?.cabin, legs, plan }, btn);
+    return;
+  }
   if (action === 'add-builder') { addSelectionToBuilder(); return; }
   if (action === 'hotel-more') { const c = btn.dataset.city; state.hotelShow[c] = (state.hotelShow[c] || 20) + 20; keepFocus(() => renderHotels(state.lastHotels)); return; }
   if (action === 'hotel-info-all') { busy(btn, true, 'Loading…'); loadHotelInfo(state.hotelRows.filter(h => !h.info)).catch(err => { toast(err.message); renderHotels(state.lastHotels); }); return; }
@@ -1507,7 +1561,7 @@ $('results').addEventListener('click', async e => {
   if (action === 'add-stay') addStayFromResult(Number(btn.dataset.i));
   if (action === 'compare-cash') compareCash();
   if (action === 'manage-purchase-offer') {
-    showView('wallet');
+    showView('wallet', { tab: 'buy' });
     $('purchaseProgram').value = btn.dataset.program;
     $('purchaseOfferMessage').textContent = `Add an effective purchase price for ${programLabel(btn.dataset.program)}.`;
     $('purchaseCpp').focus();
@@ -1994,9 +2048,37 @@ const COUNTRY_CITIES = {
 };
 
 // ---------- navigation ----------
-function showView(name) {
+let activeHubTab = 'opps';
+function setDealsHubTab(tab) {
+  if (!['opps', 'explore', 'discover', 'cash'].includes(tab)) tab = 'opps';
+  activeHubTab = tab;
+  document.querySelectorAll('#dealsHubTabs [data-hub]').forEach(b => {
+    const on = b.dataset.hub === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  document.querySelectorAll('.hub-panel').forEach(p => { p.hidden = p.id !== `hubPanel-${tab}`; });
+  if (tab === 'opps') window.PPFinder?.loadOpportunities?.();
+}
+
+function setWalletTab(tab) {
+  if (!['balances', 'expirations', 'buy', 'sync'].includes(tab)) tab = 'balances';
+  document.querySelectorAll('#walletTabs [data-wtab]').forEach(b => {
+    const on = b.dataset.wtab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  document.querySelectorAll('.wallet-panel').forEach(p => { p.hidden = p.id !== `walletPanel-${tab}`; });
+}
+
+function showView(name, opts = {}) {
+  const hubAlias = { 'hub-deals': opts.tab || activeHubTab || 'opps', explore: 'explore', discover: 'discover', deals: 'cash' };
+  const targetView = hubAlias[name] ? 'hub-deals' : name;
+  const navHighlight = targetView === 'search' ? 'finder' : targetView;
+  if (hubAlias[name]) setDealsHubTab(hubAlias[name]);
+  if (targetView === 'wallet' && opts.tab) setWalletTab(opts.tab);
   document.querySelectorAll('.nav').forEach(x => {
-    const active = x.dataset.view === name;
+    const active = x.dataset.view === navHighlight;
     x.classList.toggle('active', active);
     if (x.dataset.view) {
       if (active) x.setAttribute('aria-current', 'page');
@@ -2005,14 +2087,14 @@ function showView(name) {
   });
   const more = document.querySelector('.nav-more');
   if (more) {
-    const secondaryActive = [...more.querySelectorAll('[data-view]')].some(x => x.dataset.view === name);
+    const secondaryActive = [...more.querySelectorAll('[data-view]')].some(x => x.dataset.view === navHighlight);
     more.open = secondaryActive;
     more.querySelector('summary')?.classList.toggle('active', secondaryActive);
   }
-  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === `view-${name}`));
-  if (name === 'history') loadHistory().catch(e => toast(e.message));
-  if (name === 'builder') loadBuilder();
-  if (name === 'system') { features.diagnostics?.refresh(); features.backup?.refresh(); }
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === `view-${targetView}`));
+  if (targetView === 'history') loadHistory().catch(e => toast(e.message));
+  if (targetView === 'builder') loadBuilder();
+  if (targetView === 'system') { features.diagnostics?.refresh(); features.backup?.refresh(); }
 }
 
 // ---------- destination discovery ----------
@@ -2168,7 +2250,119 @@ $('discoverResults').addEventListener('click', async e => {
 });
 
 document.querySelectorAll('.nav[data-view]').forEach(b => { b.onclick = () => showView(b.dataset.view); });
+if ($('topWalletPill')) $('topWalletPill').onclick = () => showView('wallet');
+document.querySelectorAll('#dealsHubTabs [data-hub]').forEach(b => { b.onclick = () => setDealsHubTab(b.dataset.hub); });
+document.querySelectorAll('#walletTabs [data-wtab]').forEach(b => { b.onclick = () => setWalletTab(b.dataset.wtab); });
+document.querySelectorAll('[data-search-back]').forEach(b => {
+  b.onclick = () => {
+    window.PPFinder?.setMode?.(b.dataset.searchBack);
+    showView('finder');
+  };
+});
 desktop?.onNavigate?.(showView);
+
+// ---------- alert creator ----------
+let acType = 'plan';
+function setAlertCreatorType(next) {
+  acType = next;
+  document.querySelectorAll('#acTypeTabs [data-actype]').forEach(b => {
+    const on = b.dataset.actype === next;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelectorAll('#alertCreator [data-acfor]').forEach(el => {
+    el.hidden = !el.dataset.acfor.split(' ').includes(next);
+  });
+  if ($('acDestLabel')) $('acDestLabel').textContent = next === 'hotel' ? 'City' : 'To';
+  if ($('acDestination')) $('acDestination').placeholder = next === 'hotel' ? 'Tokyo, Paris, Maui…' : 'Tokyo, London, LIS…';
+  if ($('acMessage')) $('acMessage').textContent = '';
+}
+function openAlertCreator(show = true) {
+  const card = $('alertCreator');
+  if (!card) return;
+  card.hidden = !show;
+  if (show) {
+    if ($('acOrigins') && !$('acOrigins').value && state.settings?.homeAirports) $('acOrigins').value = state.settings.homeAirports;
+    const d1 = new Date(); d1.setDate(d1.getDate() + 60);
+    const d2 = new Date(d1); d2.setDate(d2.getDate() + 30);
+    const d3 = new Date(d1); d3.setDate(d3.getDate() + 3);
+    const iso = d => d.toISOString().slice(0, 10);
+    if ($('acEarliest') && !$('acEarliest').value) $('acEarliest').value = iso(d1);
+    if ($('acLatest') && !$('acLatest').value) $('acLatest').value = iso(d2);
+    if ($('acDepart') && !$('acDepart').value) $('acDepart').value = iso(d1);
+    if ($('acCheckIn') && !$('acCheckIn').value) $('acCheckIn').value = iso(d1);
+    if ($('acCheckOut') && !$('acCheckOut').value) $('acCheckOut').value = iso(d3);
+    setAlertCreatorType(acType);
+    $('acDestination')?.focus();
+  }
+}
+if ($('toggleAlertCreator')) $('toggleAlertCreator').onclick = () => openAlertCreator($('alertCreator').hidden);
+if ($('emptyCreateAlert')) $('emptyCreateAlert').onclick = () => openAlertCreator(true);
+if ($('cancelAlertCreator')) $('cancelAlertCreator').onclick = () => openAlertCreator(false);
+document.querySelectorAll('#acTypeTabs [data-actype]').forEach(b => { b.onclick = () => setAlertCreatorType(b.dataset.actype); });
+if ($('acProduct')) {
+  $('acProduct').addEventListener('change', () => {
+    const p = productOf($('acProduct').value);
+    if (p && $('acCabin')) $('acCabin').value = p.cabin;
+  });
+}
+if ($('submitAlertCreator')) {
+  $('submitAlertCreator').onclick = async () => {
+    const msg = $('acMessage');
+    const origins = $('acOrigins').value.trim();
+    const destination = $('acDestination').value.trim();
+    if (!destination) { msg.textContent = acType === 'hotel' ? 'Enter a city.' : 'Enter a destination.'; $('acDestination').focus(); return; }
+    if (acType !== 'hotel' && !origins) { msg.textContent = 'Enter a departure airport or city.'; $('acOrigins').focus(); return; }
+    let body;
+    if (acType === 'plan') {
+      const [nights, nightsFlex] = $('acTripLength').value.split(':').map(Number);
+      const earliest = $('acEarliest').value, latest = $('acLatest').value;
+      body = {
+        kind: 'plan', origins, destination, earliest, latest, tripType: nights ? 'round-trip' : 'one-way',
+        ...(nights ? { nights, nightsFlex } : {}), cabin: $('acCabin').value, travelers: Number($('acTravelers').value),
+        nonstopOnly: $('acNonstop').checked, targetCashUsd: Number($('acTargetCash').value) || undefined,
+        title: `${destination} · ${earliest} to ${latest} · ${$('acCabin').value}`
+      };
+    } else if (acType === 'hotel') {
+      body = {
+        kind: 'hotel', destination, checkIn: $('acCheckIn').value, checkOut: $('acCheckOut').value || null,
+        flexDays: Number($('acFlex').value), roomType: $('acRoomType').value,
+        maxPointsPerNight: Number($('acHotelMaxPts').value) || 0,
+        title: `${destination} hotel · ${$('acCheckIn').value}`
+      };
+    } else if (acType === 'cash') {
+      body = {
+        kind: 'cash', origins, destination, departDate: $('acDepart').value, returnDate: $('acReturn').value || null,
+        flexDays: Number($('acFlex').value), travelers: Number($('acTravelers').value), nonstopOnly: $('acNonstop').checked,
+        targetPrice: Number($('acCashTarget').value) || 0, dealPct: Number($('acCashDrop').value) || 20,
+        title: `${origins} → ${destination} cash · ${$('acDepart').value}`
+      };
+    } else {
+      const prodKey = $('acProduct').value;
+      const prod = productOf(prodKey);
+      body = {
+        kind: 'award', origins, destination, departDate: $('acDepart').value, returnDate: $('acReturn').value || null,
+        flexDays: Number($('acFlex').value), cabin: prod?.cabin || $('acCabin').value, travelers: Number($('acTravelers').value),
+        nonstopOnly: $('acNonstop').checked,
+        maxPointsPerTraveler: Number($('acMaxPts').value) || 0,
+        maxTaxesPerTraveler: Number($('acMaxFees').value) || 0,
+        minSeats: Number($('acMinSeats').value) || 0,
+        minCabinPct: Number($('acMinCabin').value) || 0,
+        ...(prod ? { track: { mode: 'product', product: prod.key, productLabel: `${prod.airline} ${prod.product}` } } : {}),
+        title: prod ? `${prod.airline} ${prod.product} · ${origins} → ${destination}` : `${origins} → ${destination} · ${$('acCabin').value}`
+      };
+    }
+    busy($('submitAlertCreator'), true, 'Saving…');
+    try {
+      const alert = await api('/api/alerts', { method: 'POST', body });
+      state.alerts.unshift(alert);
+      renderAlerts(); renderKPIs();
+      openAlertCreator(false);
+      toast(`Alert created: ${alert.title}`);
+    } catch (e) { msg.textContent = e.message; }
+    finally { busy($('submitAlertCreator'), false); }
+  };
+}
 
 document.querySelectorAll('button[data-product]').forEach(b => {
   b.onclick = () => {
@@ -2203,6 +2397,10 @@ document.querySelectorAll('button[data-product]').forEach(b => {
     if (hotels && !['overall', 'points'].includes($('rank').value)) $('rank').value = 'overall';
     $('keepFlexibleWrap').hidden = cash;
     $('productWrap').hidden = state.product !== 'flights';
+    if ($('advProgramWrap')) $('advProgramWrap').hidden = cash;
+    if ($('advCarrierWrap')) $('advCarrierWrap').hidden = state.product !== 'flights';
+    if ($('advHotelNameWrap')) $('advHotelNameWrap').hidden = !hotels;
+    fillProgramSelects();
     $('useGoogleWrap').hidden = !cash;
     syncGoogleDefault();
     $('searchBtn').lastChild.textContent = cash ? 'Search cash fares' : 'Search & optimize';
@@ -2211,7 +2409,8 @@ document.querySelectorAll('button[data-product]').forEach(b => {
   };
 });
 
-$('searchBtn').onclick = runSearch;
+$('searchBtn').onclick = () => { state.forceRefresh = false; runSearch(); };
+if ($('advForceRefresh')) $('advForceRefresh').onclick = () => { state.forceRefresh = true; runSearch().finally(() => { state.forceRefresh = false; }); };
 
 // ---------- recent searches + Enter to search ----------
 const RECENT_KEY = 'pointpilot.recentSearches';

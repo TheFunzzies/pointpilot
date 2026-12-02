@@ -70,7 +70,11 @@ test('seats.aero records map to award rows (taxes cents -> USD)', () => {
   assert.equal(row.remainingSeats, 2);
   assert.equal(row.direct, false);
   assert.equal(mapAvailability(SAMPLE, 'economy'), null);
-  assert.equal(mapAvailability({ ...SAMPLE, TaxesCurrency: 'CAD' }, 'business').totalTaxes, null);
+  const cad = mapAvailability({ ...SAMPLE, TaxesCurrency: 'CAD' }, 'business');
+  assert.equal(cad.taxesCurrency, 'CAD');
+  assert.equal(cad.taxesConvertedFrom.amount, 56.1);
+  assert.ok(cad.totalTaxes > 30 && cad.totalTaxes < 50);
+  assert.equal(mapAvailability({ ...SAMPLE, TaxesCurrency: 'ZZZ' }, 'business').totalTaxes, null);
 });
 
 test('seats.aero search paginates and reports auth errors', async () => {

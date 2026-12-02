@@ -18,54 +18,100 @@
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3zM9 3v15M15 6v15"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
 </svg>
 <div class="shell">
 <aside class="sidebar">
   <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-plane"/></svg></span><div class="brand-text">Point<span>Pilot</span></div></div>
-  <nav>
-    <button class="nav active" data-view="finder" aria-current="page"><svg class="icon"><use href="#i-plane"/></svg>Find a Trip</button>
-    <button class="nav" data-view="alerts"><svg class="icon"><use href="#i-bell"/></svg>Alerts</button>
-    <button class="nav" data-view="wallet"><svg class="icon"><use href="#i-wallet"/></svg>My Points</button>
+  <nav aria-label="Primary">
+    <button class="nav active" data-view="finder" aria-current="page"><svg class="icon"><use href="#i-search"/></svg>Search</button>
+    <button class="nav" data-view="hub-deals"><svg class="icon"><use href="#i-compass"/></svg>Deals &amp; Explore<span class="nav-badge" id="navBonusBadge" hidden></span></button>
+    <button class="nav" data-view="builder"><svg class="icon"><use href="#i-map"/></svg>Trips</button>
+    <button class="nav" data-view="alerts"><svg class="icon"><use href="#i-bell"/></svg>Alerts<span class="nav-badge" id="navAlertBadge" hidden></span></button>
+    <button class="nav" data-view="wallet"><svg class="icon"><use href="#i-wallet"/></svg>Wallet</button>
     <details class="nav-more">
-      <summary class="nav">More tools</summary>
+      <summary class="nav"><svg class="icon"><use href="#i-sliders"/></svg>Tools</summary>
       <div class="nav-submenu">
-        <button class="nav" data-view="search"><svg class="icon"><use href="#i-search"/></svg>Advanced Search</button>
-        <button class="nav" data-view="discover"><svg class="icon"><use href="#i-map"/></svg>Compare Destinations</button>
-        <button class="nav" data-view="builder"><svg class="icon"><use href="#i-map"/></svg>Trip Builder</button>
         <button class="nav" data-view="assistant"><svg class="icon"><use href="#i-sliders"/></svg>AI Assistant</button>
-        <button class="nav" data-view="deals"><svg class="icon"><use href="#i-tag"/></svg>Cash Deals</button>
-        <button class="nav" data-view="history"><svg class="icon"><use href="#i-trend"/></svg>Price History</button>
-        <button class="nav" data-view="manual"><svg class="icon"><use href="#i-pencil"/></svg>Manual Entry</button>
         <button class="nav" data-view="partners"><svg class="icon"><use href="#i-repeat"/></svg>Transfer Partners</button>
-        <button class="nav" data-view="system"><svg class="icon"><use href="#i-sliders"/></svg>Settings</button>
+        <button class="nav" data-view="manual"><svg class="icon"><use href="#i-pencil"/></svg>Manual Entry</button>
+        <button class="nav" data-view="history"><svg class="icon"><use href="#i-trend"/></svg>Price History</button>
       </div>
     </details>
   </nav>
-  <div class="sidefoot"><span class="dot" id="liveDot"></span><b id="modeLabel">Checking data…</b><br><small id="modeHint"></small></div>
+  <div class="sidebottom">
+    <button class="nav nav-settings" data-view="system"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
+    <div class="sidefoot"><span class="dot" id="liveDot"></span><b id="modeLabel">Checking data…</b><br><small id="modeHint"></small></div>
+  </div>
 </aside>
 <main class="main">
-<header class="top slim"><div class="top-actions"><span class="status-pill" id="statusPill">Checking data…</span></div></header>
+<header class="top slim"><div class="top-actions"><button type="button" class="status-pill status-btn" id="topWalletPill" hidden></button><span class="status-pill" id="statusPill">Checking data…</span></div></header>
 
 <section id="view-finder" class="view active">
-<div class="card searchbox fd-form">
-<div class="cardhead"><div><h1 class="fd-title" id="fdTitle">Where do you want to go?</h1><p class="muted" id="fdIntro">Tell PointPilot the place and a rough time. It checks award space, your transfer options and cash fares, then tells you the best way to pay.</p></div>
-<div class="seg" role="group" aria-label="What to find"><button class="seg active" data-fdmode="flights" aria-pressed="true">Flights</button><button class="seg" data-fdmode="hotels" aria-pressed="false">Hotels</button><button class="seg" data-fdmode="explore" aria-pressed="false">Explore</button><button class="seg" data-fdmode="stopover" aria-pressed="false">Stopover</button></div></div>
-<div class="formgrid">
-<div class="span-2" data-fdfor="flights hotels stopover"><label for="fdDestination" id="fdDestinationLabel">To</label><input id="fdDestination" data-places autocomplete="off" placeholder="Tokyo, Italy, LIS…"></div>
-<div class="span-2" data-fdfor="flights explore stopover"><label for="fdOrigins">From</label><input id="fdOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
-<div data-fdfor="explore" hidden><label for="fdRegion">Where to</label><select id="fdRegion"><option value="anywhere">Anywhere</option><option value="europe">Europe</option><option value="asia">Asia</option><option value="caribbean">Caribbean &amp; Mexico</option><option value="southamerica">South America</option><option value="pacific">Hawaii &amp; South Pacific</option><option value="mideastafrica">Middle East &amp; Africa</option><option value="northamerica">US &amp; Canada</option></select></div>
-<div data-fdfor="flights explore stopover"><label for="fdWhen">When</label><select id="fdWhen"></select></div>
-<div data-fdfor="flights explore stopover"><label for="fdLength">Trip length</label><select id="fdLength"><option value="3:1">Long weekend (2–4 nights)</option><option value="7:2" selected>About a week (5–9 nights)</option><option value="10:2">About 10 days (8–12 nights)</option><option value="14:3">About two weeks (11–17 nights)</option><option value="0:0" id="fdOneWayOption">One way</option></select></div>
-<div data-fdfor="flights explore stopover"><label for="fdCabin">Cabin</label><select id="fdCabin"><option value="economy" selected>Economy</option><option value="premium">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
-<div data-fdfor="flights explore stopover"><label for="fdTravelers">Travelers</label><select id="fdTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-<div class="span-2" data-fdfor="stopover" hidden><label for="fdStopCity">Stop in (optional)</label><input id="fdStopCity" data-places autocomplete="off" placeholder="Leave empty for ideas, or Lisbon, Reykjavik…"></div>
-<div data-fdfor="stopover" hidden><label for="fdStopNights">Stopover length</label><select id="fdStopNights"><option value="2">2 nights</option><option value="3" selected>3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option></select></div>
-<div data-fdfor="hotels" hidden><label for="fdCheckIn">Check-in</label><input id="fdCheckIn" type="date"></div>
-<div data-fdfor="hotels" hidden><label for="fdNights">Nights</label><select id="fdNights"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>10</option><option>14</option></select></div>
-<div data-fdfor="hotels" hidden><label for="fdHotelFlex">Date flexibility</label><select id="fdHotelFlex"><option value="0" selected>Exact dates</option><option value="1">± 1 day</option><option value="3">± 3 days</option></select></div>
+<div id="fdOnboarding" class="card onboard-banner" hidden>
+  <div class="onboard-head">
+    <div><strong>Quick setup</strong> <span class="muted">Get personalized award prices and live availability in two steps.</span></div>
+    <button type="button" class="btn small ghost" id="dismissOnboarding" aria-label="Dismiss setup checklist">Dismiss</button>
+  </div>
+  <div class="onboard-steps">
+    <div class="onboard-step" id="obStepWallet"><span class="ob-dot" id="obDotWallet">1</span><div><b>Add your points</b><div class="muted">Enter bank, airline and hotel balances so results reflect your wallet.</div></div><button type="button" class="btn small" data-ob="wallet">Open Wallet</button></div>
+    <div class="onboard-step" id="obStepApi"><span class="ob-dot" id="obDotApi">2</span><div><b>Connect seats.aero key</b><div class="muted">Powers live flight and hotel award search across 25+ programs.</div></div><button type="button" class="btn small" data-ob="system">Open Settings</button></div>
+  </div>
 </div>
-<div class="formgrid" id="fdCustom" hidden><div><label for="fdEarliest">Earliest departure</label><input id="fdEarliest" type="date"></div><div><label for="fdLatest">Latest return</label><input id="fdLatest" type="date"></div></div>
-<div class="searchfoot"><div class="chips" style="margin:0"><label class="check" data-fdfor="flights"><input id="fdAutoWatch" type="checkbox" checked> If nothing good turns up, watch daily and notify me</label><label class="check" data-fdfor="flights explore stopover"><input id="fdNonstop" type="checkbox"> Nonstop only</label></div><div class="btnrow" style="margin:0"><span id="fdMessage" class="muted" role="status" aria-live="polite"></span><button class="btn primary" id="fdSearch"><svg class="icon"><use href="#i-search"/></svg><span id="fdSearchLabel">Find the best way to go</span></button></div></div>
+
+<div class="card searchbox fd-form">
+<div class="cardhead">
+  <div><h1 class="fd-title" id="fdTitle">Search awards &amp; cash</h1><p class="muted" id="fdIntro">Compare points, points + cash, and cash fares across flexible windows or exact flights.</p></div>
+  <div class="seg" role="group" aria-label="Search mode">
+    <button class="seg active" data-fdmode="flights" aria-pressed="true">Flights</button>
+    <button class="seg" data-fdmode="hotels" aria-pressed="false">Hotels</button>
+    <button class="seg" data-fdmode="stopover" aria-pressed="false">Stopover</button>
+    <button class="seg" data-fdmode="exact" aria-pressed="false">Exact &amp; Multi-City</button>
+  </div>
+</div>
+<div class="formgrid">
+  <div class="span-2" data-fdfor="flights hotels stopover"><label for="fdDestination" id="fdDestinationLabel">To</label><input id="fdDestination" data-places autocomplete="off" placeholder="Tokyo, Italy, LIS…"></div>
+  <div class="span-2" data-fdfor="flights stopover"><label for="fdOrigins">From</label><input id="fdOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
+  <div data-fdfor="flights stopover"><label for="fdWhen">When</label><select id="fdWhen"></select></div>
+  <div data-fdfor="flights stopover"><label for="fdLength">Trip length</label><select id="fdLength"><option value="3:1">Long weekend (2–4 nights)</option><option value="7:2" selected>About a week (5–9 nights)</option><option value="10:2">About 10 days (8–12 nights)</option><option value="14:3">About two weeks (11–17 nights)</option><option value="0:0" id="fdOneWayOption">One way</option></select></div>
+  <div data-fdfor="flights stopover"><label for="fdCabin">Cabin</label><select id="fdCabin"><option value="economy" selected>Economy</option><option value="premium">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
+  <div data-fdfor="flights stopover"><label for="fdTravelers">Travelers</label><select id="fdTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div class="span-2" data-fdfor="stopover" hidden><label for="fdStopCity">Stop in (optional)</label><input id="fdStopCity" data-places autocomplete="off" placeholder="Leave empty for ideas, or Lisbon, Reykjavik…"></div>
+  <div data-fdfor="stopover" hidden><label for="fdStopNights">Stopover length</label><select id="fdStopNights"><option value="2">2 nights</option><option value="3" selected>3 nights</option><option value="4">4 nights</option><option value="5">5 nights</option></select></div>
+  <div data-fdfor="hotels" hidden><label for="fdCheckIn">Check-in</label><input id="fdCheckIn" type="date"></div>
+  <div data-fdfor="hotels" hidden><label for="fdNights">Nights</label><select id="fdNights"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>10</option><option>14</option></select></div>
+  <div data-fdfor="hotels" hidden><label for="fdHotelFlex">Date flexibility</label><select id="fdHotelFlex"><option value="0" selected>Exact dates</option><option value="1">± 1 day</option><option value="3">± 3 days</option></select></div>
+</div>
+<div class="formgrid" id="fdCustom" hidden>
+  <div><label for="fdEarliest">Earliest departure</label><input id="fdEarliest" type="date"></div>
+  <div><label for="fdLatest">Latest return</label><input id="fdLatest" type="date"></div>
+</div>
+<div class="formgrid filter-strip" id="fdFlightFilters" data-fdfor="flights stopover">
+  <div><label for="fdProgram">Program</label><select id="fdProgram"><option value="">All programs</option></select></div>
+  <div><label for="fdAirline">Airline (optional)</label><input id="fdAirline" autocomplete="off" placeholder="e.g. NH, JL, QR"></div>
+  <div class="span-2" data-fdfor="flights"><label for="fdSeatProduct">Seat product (jumps to exact picker)</label><select id="fdSeatProduct"><option value="">Any seat</option></select></div>
+</div>
+<div class="formgrid filter-strip" id="fdHotelFilters" data-fdfor="hotels" hidden>
+  <div><label for="fdHotelProgram">Hotel chain</label><select id="fdHotelProgram"><option value="">All chains</option></select></div>
+  <div><label for="fdHotelRoomType">Room type</label><select id="fdHotelRoomType"><option value="standard" selected>Standard</option><option value="suite">Suite</option><option value="any">Any room</option></select></div>
+  <div><label for="fdHotelName">Specific hotel</label><input id="fdHotelName" autocomplete="off" placeholder="e.g. Park Hyatt, Conrad…"></div>
+  <div><label for="fdHotelRank">Rank by</label><select id="fdHotelRank"><option value="balanced" selected>Balanced value</option><option value="value">Best value ratio</option><option value="points">Fewest points</option><option value="savings">Highest dollar savings</option><option value="cost">Lowest effective cost</option></select></div>
+</div>
+<div class="searchfoot">
+  <div class="chips" style="margin:0">
+    <label class="check" data-fdfor="flights stopover"><input id="fdNonstop" type="checkbox"> Nonstop only</label>
+    <label class="check" data-fdfor="flights"><input id="fdShowUnfunded" type="checkbox"> Show unfunded awards</label>
+    <label class="check" data-fdfor="flights"><input id="fdAutoWatch" type="checkbox" checked> Watch daily if empty</label>
+  </div>
+  <div class="btnrow" style="margin:0">
+    <span id="fdMessage" class="muted" role="status" aria-live="polite"></span>
+    <button type="button" class="btn" id="fdForceRefresh" title="Bypass 60-minute cache and query live provider data"><svg class="icon"><use href="#i-refresh"/></svg>Refresh live</button>
+    <button class="btn primary" id="fdSearch"><svg class="icon"><use href="#i-search"/></svg><span id="fdSearchLabel">Find awards</span></button>
+  </div>
+</div>
 </div>
 <div id="fdOpps"></div>
 <div id="fdResults" aria-live="polite"></div>
@@ -73,37 +119,283 @@
 
 <section id="view-search" class="view">
 <div class="kpis" style="display:none"><div class="card kpi"><span>Programs with points</span><b id="kpiTotal">0</b><small>balances stay program-specific</small></div><div class="card kpi"><span>Bank-point balances</span><b id="kpiFlex">0</b><small>currencies are not combined</small></div><div class="card kpi"><span>Best option</span><b id="kpiScore">—</b><small id="kpiHint">run a search</small></div><div class="card kpi"><span>Active alerts</span><b id="kpiAlerts">0</b><small>saved monitors</small></div></div>
-<div class="card searchbox"><div class="cardhead"><div><h2>Plan a trip</h2><p>Leave the return date empty for one-way.</p></div><div class="seg" role="group" aria-label="Search type"><button class="seg active" data-product="flights" aria-pressed="true">Flights</button><button class="seg" data-product="hotels" aria-pressed="false">Hotels</button><button class="seg" data-product="cash" aria-pressed="false">Cash fares</button></div></div>
-<fieldset class="fk-triptype" id="tripTypeWrap"><legend class="fk-sr">Trip type</legend>
-<label class="check"><input type="radio" name="tripType" value="one-way"> One way</label>
-<label class="check"><input type="radio" name="tripType" value="round-trip" checked> Round trip</label>
-<label class="check"><input type="radio" name="tripType" value="open-jaw"> Open jaw</label>
-<label class="check"><input type="radio" name="tripType" value="multi-city"> Multi-city</label>
-</fieldset>
-<div id="itineraryRoot" hidden></div>
-<div id="classicSearch">
-<div class="formgrid">
-<div><label for="destination" id="destinationLabel">Destination</label><input id="destination" data-places autocomplete="off" placeholder="Thailand, Tokyo, BKK… (hotels: a city)"></div>
-<div id="originsField"><label for="origins" id="originsLabel">Departure airports</label><input id="origins" data-places autocomplete="off" placeholder="JFK,BOS or New York"></div>
-<div id="travelersField"><label for="travelers">Travelers</label><select id="travelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-<div><label for="cabin" id="cabinLabel">Cabin</label><select id="cabin"><option value="business">Business</option><option value="first">First</option><option value="premium">Premium Economy</option><option selected value="economy">Economy</option></select></div>
-<div><label for="dateFrom" id="dateFromLabel">Departure date</label><input id="dateFrom" type="date"></div>
-<div><label for="dateTo" id="dateToLabel">Return date (optional)</label><input id="dateTo" type="date"></div>
-<div><label for="flex">Date flexibility</label><select id="flex"><option value="0">Exact</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option><option value="14">± 14 days</option></select></div>
-<div id="rankField"><label for="rank">Rank by</label><select id="rank"><option value="overall" selected>Lowest effective cost</option><option value="points">Fewest points</option><option value="fees">Lowest taxes &amp; fees</option><option value="stops">Fewest stops</option><option value="cpp">Best cents / point</option><option value="nonstop">Nonstop first</option><option value="seat">Best seat (business/first)</option><option value="duration">Shortest total travel time</option></select></div>
+<div class="card searchbox">
+  <div class="cardhead">
+    <div><h2>Exact flights, multi-city &amp; rooms</h2><p>Pick individual flights, hunt specific seat products, or price multi-city and multi-room itineraries.</p></div>
+    <div class="seg" role="group" aria-label="Search mode">
+      <button type="button" class="seg" data-search-back="flights">Flights</button>
+      <button type="button" class="seg" data-search-back="hotels">Hotels</button>
+      <button type="button" class="seg" data-search-back="stopover">Stopover</button>
+      <button type="button" class="seg active" aria-pressed="true">Exact &amp; Multi-City</button>
+    </div>
+  </div>
+  <div class="subbar">
+    <div class="seg" role="group" aria-label="Search type"><button class="seg active" data-product="flights" aria-pressed="true">Flights</button><button class="seg" data-product="hotels" aria-pressed="false">Hotels</button><button class="seg" data-product="cash" aria-pressed="false">Cash fares</button></div>
+    <fieldset class="fk-triptype" id="tripTypeWrap"><legend class="fk-sr">Trip type</legend>
+      <label class="check"><input type="radio" name="tripType" value="one-way"> One way</label>
+      <label class="check"><input type="radio" name="tripType" value="round-trip" checked> Round trip</label>
+      <label class="check"><input type="radio" name="tripType" value="open-jaw"> Open jaw</label>
+      <label class="check"><input type="radio" name="tripType" value="multi-city"> Multi-city</label>
+    </fieldset>
+  </div>
+  <div id="itineraryRoot" hidden></div>
+  <div id="classicSearch">
+    <div class="formgrid">
+      <div><label for="destination" id="destinationLabel">Destination</label><input id="destination" data-places autocomplete="off" placeholder="Thailand, Tokyo, BKK… (hotels: a city)"></div>
+      <div id="originsField"><label for="origins" id="originsLabel">Departure airports</label><input id="origins" data-places autocomplete="off" placeholder="JFK,BOS or New York"></div>
+      <div id="travelersField"><label for="travelers">Travelers</label><select id="travelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label for="cabin" id="cabinLabel">Cabin</label><select id="cabin"><option value="business">Business</option><option value="first">First</option><option value="premium">Premium Economy</option><option selected value="economy">Economy</option></select></div>
+      <div><label for="dateFrom" id="dateFromLabel">Departure date</label><input id="dateFrom" type="date"></div>
+      <div><label for="dateTo" id="dateToLabel">Return date (optional)</label><input id="dateTo" type="date"></div>
+      <div><label for="flex">Date flexibility</label><select id="flex"><option value="0">Exact</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option><option value="14">± 14 days</option></select></div>
+      <div id="rankField"><label for="rank">Rank by</label><select id="rank"><option value="overall" selected>Lowest effective cost</option><option value="points">Fewest points</option><option value="fees">Lowest taxes &amp; fees</option><option value="stops">Fewest stops</option><option value="cpp">Best cents / point</option><option value="nonstop">Nonstop first</option><option value="seat">Best seat (business/first)</option><option value="duration">Shortest total travel time</option></select></div>
+    </div>
+    <details class="advanced-search"><summary>More filters and options</summary>
+      <div class="formgrid filter-strip">
+        <div id="advProgramWrap"><label for="advProgram">Program filter</label><select id="advProgram"><option value="">All programs</option></select></div>
+        <div id="advCarrierWrap"><label for="advCarrier">Airline code</label><input id="advCarrier" autocomplete="off" placeholder="e.g. NH, JL, QR"></div>
+        <div id="advHotelNameWrap" hidden><label for="advHotelName">Specific hotel</label><input id="advHotelName" autocomplete="off" placeholder="e.g. Park Hyatt…"></div>
+      </div>
+      <div class="chips"><label class="check" id="productWrap" title="Find flights that feature a specific business or first class seat">Seat product <select id="productHunt" style="margin-left:6px;max-width:320px"><option value="">Any seat</option></select></label><label class="check"><input id="directOnly" type="checkbox"> Nonstop only</label><label class="check" id="keepFlexibleWrap"><input id="keepFlexible" type="checkbox" checked> Preserve flexible points when possible</label><label class="check" id="useGoogleWrap" hidden><input id="useGoogle" type="checkbox"> Check live Google Flights price (uses 1 SerpApi search)</label></div>
+    </details>
+    <fieldset class="fk-rooms" id="roomsWrap" hidden><legend>Rooms</legend>
+      <p class="muted fk-help">Say who sleeps in which room; PointPilot never splits your party for you. Limits are 4 rooms, 1 to 8 adults and up to 6 children per room. They are input limits, not hotel capacity claims. With more than one room, points are an estimate: one room's observed award × the number of rooms.</p>
+      <div id="roomsList"></div>
+      <div class="btnrow"><button type="button" class="btn small" id="addRoom">Add a room</button><label class="check"><input type="checkbox" id="cashOffers"> Also look up cash offers for this occupancy (one SerpApi search per room)</label></div>
+      <div class="fk-status error" id="roomsError" role="alert"></div>
+    </fieldset>
+    <div class="recents" id="recents" hidden></div>
+    <div class="searchfoot"><span id="searchMessage">Ready.</span><div class="btnrow" style="margin:0"><button type="button" class="btn" id="advForceRefresh" title="Bypass cache and query provider fresh"><svg class="icon"><use href="#i-refresh"/></svg>Refresh live</button><button class="btn primary" id="searchBtn"><svg class="icon"><use href="#i-search"/></svg>Search &amp; optimize</button></div></div>
+  </div>
 </div>
-<details class="advanced-search"><summary>More filters and options</summary><div class="chips"><label class="check" id="productWrap" title="Find flights that feature a specific business or first class seat">Seat product <select id="productHunt" style="margin-left:6px;max-width:320px"><option value="">Any seat</option></select></label><label class="check"><input id="directOnly" type="checkbox"> Nonstop only</label><label class="check" id="keepFlexibleWrap"><input id="keepFlexible" type="checkbox" checked> Preserve flexible points when possible</label><label class="check" id="useGoogleWrap" hidden><input id="useGoogle" type="checkbox"> Check live Google Flights price (uses 1 SerpApi search)</label></div></details>
-<fieldset class="fk-rooms" id="roomsWrap" hidden><legend>Rooms</legend>
-<p class="muted fk-help">Say who sleeps in which room; PointPilot never splits your party for you. Limits are 4 rooms, 1 to 8 adults and up to 6 children per room. They are input limits, not hotel capacity claims. With more than one room, points are an estimate: one room's observed award × the number of rooms.</p>
-<div id="roomsList"></div>
-<div class="btnrow"><button type="button" class="btn small" id="addRoom">Add a room</button><label class="check"><input type="checkbox" id="cashOffers"> Also look up cash offers for this occupancy (one SerpApi search per room)</label></div>
-<div class="fk-status error" id="roomsError" role="alert"></div></fieldset>
-<div class="recents" id="recents" hidden></div>
-<div class="searchfoot"><span id="searchMessage">Ready.</span><button class="btn primary" id="searchBtn"><svg class="icon"><use href="#i-search"/></svg>Search &amp; optimize</button></div>
-</div></div>
 <div id="stayPlan" hidden></div>
 <div id="stayReadinessSlot"></div>
-<div class="card resultsbar" id="resultsBar"><div><h2>Opportunities</h2><p id="resultMeta">No search yet.</p></div></div><div id="results"></div>
+<div class="card resultsbar" id="resultsBar"><div><h2>Results</h2><p id="resultMeta">No search yet.</p></div></div><div id="results"></div>
+</section>
+
+<section id="view-hub-deals" class="view">
+<div class="viewhead">
+  <div><h2>Deals &amp; Explore</h2><p>Active transfer bonuses, buy-points promos, open award destinations, city comparisons, and cash deals.</p></div>
+  <div class="seg" role="tablist" aria-label="Deals and explore tabs" id="dealsHubTabs">
+    <button type="button" class="seg active" role="tab" aria-selected="true" data-hub="opps">For Your Points</button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-hub="explore">Explore Anywhere</button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-hub="discover">Compare Cities</button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-hub="cash">Cash Deals</button>
+  </div>
+</div>
+
+<div class="hub-panel" id="hubPanel-opps">
+  <div id="hubOppsFeed" aria-live="polite"></div>
+</div>
+
+<div class="hub-panel" id="hubPanel-explore" hidden>
+  <div class="card searchbox">
+    <div class="cardhead"><div><h3>Where can your points take you?</h3><p>Pick a time window and region to find the cheapest destinations your wallet covers.</p></div></div>
+    <div class="formgrid">
+      <div class="span-2"><label for="exOrigins">From</label><input id="exOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
+      <div><label for="exRegion">Region</label><select id="exRegion"><option value="anywhere">Anywhere</option><option value="europe">Europe</option><option value="asia">Asia</option><option value="caribbean">Caribbean &amp; Mexico</option><option value="southamerica">South America</option><option value="pacific">Hawaii &amp; South Pacific</option><option value="mideastafrica">Middle East &amp; Africa</option><option value="northamerica">US &amp; Canada</option></select></div>
+      <div><label for="exWhen">When</label><select id="exWhen"></select></div>
+      <div><label for="exLength">Trip length</label><select id="exLength"><option value="3:1">Long weekend (2–4 nights)</option><option value="7:2" selected>About a week (5–9 nights)</option><option value="10:2">About 10 days (8–12 nights)</option><option value="14:3">About two weeks (11–17 nights)</option><option value="0:0">One way</option></select></div>
+      <div><label for="exCabin">Cabin</label><select id="exCabin"><option value="economy" selected>Economy</option><option value="premium">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
+      <div><label for="exTravelers">Travelers</label><select id="exTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label for="exProgram">Program (optional)</label><select id="exProgram"><option value="">All programs</option></select></div>
+    </div>
+    <div class="searchfoot">
+      <label class="check"><input id="exNonstop" type="checkbox"> Nonstop only</label>
+      <div class="btnrow" style="margin:0"><span id="exMessage" class="muted" role="status" aria-live="polite"></span><button type="button" class="btn primary" id="exSearch"><svg class="icon"><use href="#i-compass"/></svg>Show where I can go</button></div>
+    </div>
+  </div>
+  <div id="exResults" aria-live="polite"></div>
+</div>
+
+<div class="hub-panel" id="hubPanel-discover" hidden>
+  <div class="note discovery-wallet-note" id="discoverWalletNote" hidden>Add your balances to see which trips your points can fund. <button class="btn small" id="discoverWallet">Open Wallet</button></div>
+  <div class="card searchbox">
+    <div class="formgrid discovery-form" style="margin-top:0"><div class="span-2"><label for="discoverRequest">Describe the trip you want</label><input id="discoverRequest" placeholder="Flights from BOS to SXM in December"><small class="muted">Enter a route and month or date; PointPilot will fill the search fields below.</small></div><div style="align-self:end"><button class="btn" type="button" id="parseDiscoverRequest">Use this request</button></div></div>
+    <div class="formgrid discovery-form" style="margin-top:0">
+      <div class="span-2"><label for="discoverOrigins">Departure cities or airports</label><input id="discoverOrigins" data-places autocomplete="off" placeholder="Boston, JFK"></div>
+      <div class="span-2"><label for="discoverDestinations">Destinations to compare (up to 8)</label><input id="discoverDestinations" data-places autocomplete="off" value="Melbourne, Tokyo, London, Paris" placeholder="Melbourne, Tokyo, London"><small class="muted">Separate cities or airport codes with commas.</small></div>
+      <div><label for="discoverDepart">Departure date</label><input id="discoverDepart" type="date"></div>
+      <div><label for="discoverReturn">Return date (optional)</label><input id="discoverReturn" type="date"></div>
+    </div>
+    <details class="advanced-search discovery-advanced"><summary>More search options</summary>
+      <div class="formgrid discovery-form">
+        <div><label for="discoverFlex">Date flexibility</label><select id="discoverFlex"><option value="0">Exact</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option><option value="14">± 14 days</option><option value="15">Whole month</option></select></div>
+        <div><label for="discoverCabin">Cabin</label><select id="discoverCabin"><option value="economy">Economy</option><option value="premium">Premium economy</option><option value="business" selected>Business</option><option value="first">First</option></select></div>
+        <div><label for="discoverTravelers">Travelers</label><select id="discoverTravelers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label for="discoverRank">Rank by</label><select id="discoverRank"><option value="overall">Lowest effective cost</option><option value="points">Fewest points</option><option value="fees">Lowest taxes &amp; fees</option><option value="stops">Fewest stops</option><option value="duration">Shortest total travel time</option></select></div>
+      </div>
+      <div class="chips"><label class="check"><input id="discoverNonstop" type="checkbox"> Nonstop only</label><label class="check"><input id="discoverFlexible" type="checkbox" checked> Preserve flexible points when possible</label></div>
+    </details>
+    <div class="searchfoot"><span id="discoverStatus" role="status" aria-live="polite">Searches use your saved points and may make several award data requests.</span><button class="btn primary" id="discoverSearch"><svg class="icon"><use href="#i-search"/></svg>Compare destinations</button></div>
+  </div>
+  <div id="discoverResults" aria-live="polite"></div>
+</div>
+
+<div class="hub-panel" id="hubPanel-cash" hidden>
+  <div class="stack">
+    <div class="card searchbox"><div class="formgrid" style="margin-top:0">
+      <div><label for="dealAirports">Home airports</label><input id="dealAirports" data-places autocomplete="off" placeholder="JFK,EWR,BOS"></div>
+      <div><label for="dealDestination">Destination (optional)</label><input id="dealDestination" placeholder="Anywhere — or Tokyo, LIS, Italy"></div>
+      <div><label for="dealCabin">Cabin</label><select id="dealCabin"><option value="economy" selected>Economy</option><option value="business">Business</option></select></div>
+      <div><label for="dealMaxPrice">Max price per person (USD)</label><input id="dealMaxPrice" type="number" min="0" step="50" placeholder="Any"></div>
+      <div><label for="dealMinDrop">Alert when at least</label><select id="dealMinDrop"><option value="15">15% below usual</option><option value="25" selected>25% below usual</option><option value="35">35% below usual</option><option value="50">50% below usual</option></select></div>
+    </div><div class="searchfoot"><span id="dealMessage">Deals become more accurate as PointPilot builds price history (3+ days per route).</span><div class="btnrow" style="margin:0"><button class="btn" id="watchDeals"><svg class="icon"><use href="#i-bell"/></svg>Watch these airports</button><button class="btn primary" id="findDeals"><svg class="icon"><use href="#i-search"/></svg>Find deals</button></div></div></div>
+    <div class="cardhead" id="dealTabsBar" hidden><div class="seg" id="dealTabs" role="group" aria-label="Cash deal region"><button class="seg active" data-scope="all" aria-pressed="true">All</button><button class="seg" data-scope="international" aria-pressed="false">International</button><button class="seg" data-scope="domestic" aria-pressed="false">Domestic</button></div><div class="btnrow" style="margin:0" id="dealGoogleLinks"></div></div>
+    <div id="dealResults"></div>
+  </div>
+</div>
+</section>
+
+<section id="view-builder" class="view">
+<div class="viewhead">
+  <div><h2>Trips &amp; Safety Check</h2><p>Assemble award flights, hotels, and positioning hops into one combined total—then run a pre-transfer safety check.</p></div>
+  <div class="btnrow" style="margin:0">
+    <button type="button" class="btn primary" data-readiness="trip"><svg class="icon"><use href="#i-shield"/></svg>Pre-Transfer Safety Check</button>
+    <button class="btn" id="exportTripCalendar" disabled>Export calendar</button>
+    <button class="btn ghost" id="clearTrip">Clear flights</button>
+  </div>
+</div>
+<div id="tbReadinessSlot"></div>
+<div id="readinessRoot" hidden></div>
+<div class="card searchbox"><div class="formgrid" style="margin-top:0">
+<div><label for="tbHome">Home airport (start)</label><input id="tbHome" maxlength="3" placeholder="BOS"></div>
+<div><label for="tbReturnTo">Return home to</label><input id="tbReturnTo" maxlength="3" placeholder="BOS"></div>
+<div><label for="tbBufferOut">Arrive before award flight (hours)</label><input id="tbBufferOut" type="number" min="1" max="24" step="0.5"></div>
+<div><label for="tbBufferBack">Leave after award lands (hours)</label><input id="tbBufferBack" type="number" min="1" max="24" step="0.5"></div>
+</div><p class="muted" style="margin:10px 0 0;font-size:12.5px">Separate tickets don't protect connections, so leave a generous buffer (3h+ before an international departure is a good rule).</p></div>
+<div class="builder-grid" style="margin-top:14px"><div class="timeline" id="tbTimeline"></div><div class="sticky" id="tbSummary"></div></div>
+</section>
+
+<section id="view-alerts" class="view">
+<div class="viewhead">
+  <div><h2>Alerts</h2><p>Checked in the background while PointPilot runs in the tray. You get a notification when new space or lower prices appear.</p></div>
+  <div class="btnrow" style="margin:0">
+    <button type="button" class="btn primary" id="toggleAlertCreator"><svg class="icon"><use href="#i-plus"/></svg>Create alert</button>
+    <button class="btn" id="runMonitor">Check all now</button>
+  </div>
+</div>
+
+<div class="card searchbox alert-creator" id="alertCreator" hidden>
+  <div class="cardhead">
+    <div><h3>New alert</h3><p>Watch a flexible trip window, specific flight or seat product, hotel stay, or cash fare drop.</p></div>
+    <div class="seg" role="group" aria-label="Alert type" id="acTypeTabs">
+      <button type="button" class="seg active" data-actype="plan" aria-pressed="true">Trip watch</button>
+      <button type="button" class="seg" data-actype="award" aria-pressed="false">Flight / Seat</button>
+      <button type="button" class="seg" data-actype="hotel" aria-pressed="false">Hotel</button>
+      <button type="button" class="seg" data-actype="cash" aria-pressed="false">Cash fare</button>
+    </div>
+  </div>
+  <div class="formgrid">
+    <div class="span-2" data-acfor="plan award cash"><label for="acOrigins">From</label><input id="acOrigins" data-places autocomplete="off" placeholder="BOS, JFK or New York"></div>
+    <div class="span-2" data-acfor="plan award hotel cash"><label for="acDestination" id="acDestLabel">To</label><input id="acDestination" data-places autocomplete="off" placeholder="Tokyo, London, LIS…"></div>
+    <div data-acfor="plan"><label for="acEarliest">Earliest date</label><input id="acEarliest" type="date"></div>
+    <div data-acfor="plan"><label for="acLatest">Latest date</label><input id="acLatest" type="date"></div>
+    <div data-acfor="plan"><label for="acTripLength">Trip length</label><select id="acTripLength"><option value="3:1">Long weekend (2–4n)</option><option value="7:2" selected>About a week (5–9n)</option><option value="10:2">About 10 days (8–12n)</option><option value="14:3">Two weeks (11–17n)</option><option value="0:0">One way</option></select></div>
+    <div data-acfor="plan"><label for="acTargetCash">Cash target / person (opt)</label><input id="acTargetCash" type="number" min="1" step="25" placeholder="Any"></div>
+
+    <div data-acfor="award cash" hidden><label for="acDepart">Departure date</label><input id="acDepart" type="date"></div>
+    <div data-acfor="award cash" hidden><label for="acReturn">Return date (optional)</label><input id="acReturn" type="date"></div>
+    <div data-acfor="award hotel cash" hidden><label for="acFlex">Date flexibility</label><select id="acFlex"><option value="0">Exact</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option><option value="14">± 14 days</option></select></div>
+    <div data-acfor="plan award" hidden><label for="acCabin">Cabin</label><select id="acCabin"><option value="economy">Economy</option><option value="premium">Premium economy</option><option value="business" selected>Business</option><option value="first">First</option></select></div>
+    <div data-acfor="plan award cash"><label for="acTravelers">Travelers</label><select id="acTravelers"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+
+    <div class="span-2" data-acfor="award" hidden><label for="acProduct">Seat product (optional)</label><select id="acProduct"><option value="">Any flight / seat</option></select></div>
+    <div data-acfor="award" hidden><label for="acMaxPts">Max points / person</label><input id="acMaxPts" type="number" min="0" step="5000" placeholder="Any"></div>
+    <div data-acfor="award" hidden><label for="acMaxFees">Max fees / person (USD)</label><input id="acMaxFees" type="number" min="0" step="25" placeholder="Any"></div>
+    <div data-acfor="award" hidden><label for="acMinSeats">Min seats</label><input id="acMinSeats" type="number" min="0" max="9" step="1" placeholder="Any"></div>
+    <div data-acfor="award" hidden><label for="acMinCabin">Min cabin coverage</label><select id="acMinCabin"><option value="0">Any</option><option value="80">≥ 80%</option><option value="90">≥ 90%</option><option value="100">100% only</option></select></div>
+
+    <div data-acfor="hotel" hidden><label for="acCheckIn">Check-in</label><input id="acCheckIn" type="date"></div>
+    <div data-acfor="hotel" hidden><label for="acCheckOut">Check-out</label><input id="acCheckOut" type="date"></div>
+    <div data-acfor="hotel" hidden><label for="acRoomType">Room type</label><select id="acRoomType"><option value="any">Any room</option><option value="standard" selected>Standard</option><option value="suite">Suite</option></select></div>
+    <div data-acfor="hotel" hidden><label for="acHotelMaxPts">Max points / night</label><input id="acHotelMaxPts" type="number" min="0" step="5000" placeholder="Any"></div>
+
+    <div data-acfor="cash" hidden><label for="acCashTarget">Target price (USD)</label><input id="acCashTarget" type="number" min="0" step="25" placeholder="e.g. 450"></div>
+    <div data-acfor="cash" hidden><label for="acCashDrop">Or % below usual</label><select id="acCashDrop"><option value="15">15% below</option><option value="20" selected>20% below</option><option value="30">30% below</option><option value="40">40% below</option></select></div>
+  </div>
+  <div class="searchfoot">
+    <label class="check" data-acfor="plan award cash"><input id="acNonstop" type="checkbox"> Nonstop only</label>
+    <div class="btnrow" style="margin:0"><span id="acMessage" class="muted" role="status" aria-live="polite"></span><button type="button" class="btn small ghost" id="cancelAlertCreator">Cancel</button><button type="button" class="btn primary small" id="submitAlertCreator">Save alert</button></div>
+  </div>
+</div>
+
+<div class="card" id="alerts"></div>
+<div class="card empty" id="alertEmpty"><strong>No alerts yet</strong>Create a custom alert above, or run a search under <em>Search</em>—PointPilot can automatically watch trips when nothing great is open yet.<div class="btnrow"><button type="button" class="btn primary small" id="emptyCreateAlert">+ Create your first alert</button></div></div>
+</section>
+
+<section id="view-wallet" class="view">
+<div class="viewhead">
+  <div><h2>Wallet</h2><p>Your bank, airline, and hotel balances. Your ¢/point valuations decide which points get spent first.</p></div>
+  <span class="save-state" id="walletState"></span>
+</div>
+<div class="wallet-summary">
+  <div class="card kpi"><span>Sum of balances</span><b id="wTotal">0</b><small id="wPrograms">0 programs · units differ by program</small></div>
+  <div class="card kpi"><span>Estimated value</span><b id="wValue">$0</b><small>at your ¢/pt values</small></div>
+  <div class="card kpi"><span>Bank-point balances</span><b id="wFlex">0</b><small>currencies are not combined</small></div>
+</div>
+<div class="wallet-tabs-bar">
+  <div class="seg" role="tablist" aria-label="Wallet sections" id="walletTabs">
+    <button type="button" class="seg active" role="tab" aria-selected="true" data-wtab="balances">Balances</button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-wtab="expirations">Expirations<span class="tab-pill" id="wExpBadge" hidden></span></button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-wtab="buy">Buy Offers</button>
+    <button type="button" class="seg" role="tab" aria-selected="false" data-wtab="sync">Sync &amp; Rules</button>
+  </div>
+</div>
+
+<div class="wallet-panel" id="walletPanel-balances">
+  <div class="wallet-grid" id="walletGroups"></div>
+</div>
+
+<div class="wallet-panel" id="walletPanel-expirations" hidden>
+  <section class="card searchbox expiration-card" aria-labelledby="expirationHeading"><div class="cardhead"><div><h3 id="expirationHeading">Points expiring</h3><p>Track individual point batches. PointPilot reminds you 90, 60 and 30 days ahead, then daily during the final week, while it is running.</p></div></div>
+  <div class="formgrid expiration-form"><div><label for="expirationProgram">Program</label><select id="expirationProgram"></select></div><div><label for="expirationPoints">Points in this batch</label><input id="expirationPoints" type="number" min="1" step="1000" placeholder="25000"></div><div><label for="expirationDate">Expiration date</label><input id="expirationDate" type="date"></div><div><label for="expirationNote">Note (optional)</label><input id="expirationNote" maxlength="160" placeholder="Account or activity needed to keep points"></div></div>
+  <div class="btnrow"><button type="button" class="btn primary small" id="addExpiration">Track expiration</button><span id="expirationMessage" class="muted" role="status" aria-live="polite"></span></div><div id="expirationList" class="expiration-list"></div></section>
+</div>
+
+<div class="wallet-panel" id="walletPanel-buy" hidden>
+  <div class="card searchbox purchase-offers-card"><div class="cardhead"><div><h3>Buy-points offers</h3><p>Save the effective price per point for a current promotion. Include taxes and any bonus in the price you enter; offers can be targeted and change quickly.</p></div></div>
+  <div class="formgrid purchase-offer-form">
+    <div><label for="purchaseProgram">Airline program</label><select id="purchaseProgram"><option value="">Choose a program</option></select></div>
+    <div><label for="purchaseCpp">Effective cost (¢/point)</label><input id="purchaseCpp" type="number" min="0.001" max="100" step="0.001" placeholder="e.g. 1.79"></div>
+    <div><label for="purchaseMinimum">Minimum purchase (points)</label><input id="purchaseMinimum" type="number" min="1" step="1000" value="1000"></div>
+    <div><label for="purchaseIncrement">Purchase increment (points)</label><input id="purchaseIncrement" type="number" min="1" step="1000" value="1000"></div>
+    <div><label for="purchaseEnds">Offer ends (optional)</label><input id="purchaseEnds" type="date"></div>
+    <div class="span-2"><label for="purchaseUrl">Official purchase link (optional)</label><input id="purchaseUrl" type="url" placeholder="https://www.airline.com/buy-points"></div>
+    <div class="span-2"><label for="purchaseNotes">Offer notes (optional)</label><input id="purchaseNotes" maxlength="240" placeholder="e.g. 100% bonus, targeted offer"></div>
+  </div><div class="searchfoot"><span id="purchaseOfferMessage" role="status" aria-live="polite">Saved on this computer and included in backups.</span><div class="btnrow" style="margin:0"><button type="button" class="btn primary small" id="savePurchaseOffer">Save offer</button><button type="button" class="btn small" id="clearPurchaseOfferForm">Clear fields</button></div></div>
+  <div id="purchaseOffersList" class="purchase-offers-list"></div></div>
+</div>
+
+<div class="wallet-panel" id="walletPanel-sync" hidden>
+  <section class="card searchbox simplefin-card" id="simpleFinCard" aria-labelledby="simpleFinHeading">
+    <div class="cardhead"><div><h3 id="simpleFinHeading">Connect rewards with SimpleFIN</h3><p>Import reward balances when your institution exposes them as a SimpleFIN custom currency.</p></div><span id="simpleFinStatus" class="tag muted" role="status">Checking…</span></div>
+    <p class="note">SimpleFIN may provide card account balances without points balances. PointPilot only imports custom rewards currencies, and you choose which loyalty program each one belongs to.</p>
+    <div id="simpleFinUnsupported" class="empty" hidden>Encrypted SimpleFIN credential storage is available in the PointPilot desktop app.</div>
+    <div id="simpleFinConnect">
+      <p><a href="https://bridge.simplefin.org/simplefin/create" target="_blank" rel="noreferrer">Create a SimpleFIN token ↗</a>, then paste it here. PointPilot stores the claimed access URL encrypted with Windows credential storage.</p>
+      <label for="simpleFinToken">SimpleFIN token</label><textarea id="simpleFinToken" rows="2" maxlength="8192" autocomplete="off" spellcheck="false" placeholder="Paste the token copied from SimpleFIN"></textarea>
+      <div class="btnrow"><button class="btn primary small" type="button" id="simpleFinConnectBtn">Connect</button></div>
+    </div>
+    <div id="simpleFinAccounts" hidden></div>
+    <div id="simpleFinControls" class="btnrow" hidden>
+      <button class="btn small" type="button" id="simpleFinRefreshBtn">Refresh accounts</button>
+      <button class="btn small" type="button" id="simpleFinSaveBtn">Save mappings</button>
+      <button class="btn primary small" type="button" id="simpleFinSyncBtn" disabled>Sync mapped balances</button>
+      <button class="btn ghost small" type="button" id="simpleFinDisconnectBtn">Disconnect</button>
+    </div>
+    <label id="simpleFinReplaceLabel" class="check" hidden><input id="simpleFinReplaceConfirm" type="checkbox"> Sync replaces the saved balance for each mapped program; other balances and point valuations stay unchanged.</label>
+    <p id="simpleFinFreshness" class="muted" role="status"></p>
+    <p id="simpleFinMessage" class="muted" role="status" aria-live="polite"></p>
+  </section>
+  <div class="card searchbox"><div class="cardhead"><div><h3>Optimizer preferences</h3><p>Saved automatically.</p></div></div><div class="formgrid">
+    <div><label for="prefMaxTransfers">Max transfers per trip</label><input id="prefMaxTransfers" type="number" min="1" max="10"></div>
+    <div><label for="prefMaxDays">Penalize transfers slower than (days)</label><input id="prefMaxDays" type="number" min="0" max="60"></div>
+    <div><label for="prefDefaultCpp">Default value ¢/pt</label><input id="prefDefaultCpp" type="number" step="0.1" min="0"></div>
+    <div><label for="prefNonstop">Prefer nonstop</label><select id="prefNonstop"><option value="false">No</option><option value="true">Yes</option></select></div>
+  </div></div>
+  <p class="muted fk-walletlink" style="margin-top:14px">Moving to another PC, or want a safety copy? <button type="button" class="btn small ghost" id="gotoBackup">Back up or restore your points</button></p>
+</div>
 </section>
 
 <section id="view-assistant" class="view">
@@ -132,7 +424,7 @@
       </div>
       <label class="check ai-context"><input id="aiIncludeWallet" type="checkbox"> Include my points balances with this question</label>
       <pre id="aiContextPreview" class="note" hidden></pre>
-      <p class="note">PointPilot sends your question and only the optional wallet context you select. It does not keep chat history. Answers are guidance; check live availability and prices in Trip Optimizer.</p>
+      <p class="note">PointPilot sends your question and only the optional wallet context you select. It does not keep chat history. Answers are guidance; check live availability and prices in Search.</p>
       <label for="aiPrompt">Your question</label><textarea id="aiPrompt" rows="4" maxlength="4000" placeholder="How could I use my transferable points for a trip to Japan?"></textarea>
       <div class="searchfoot"><span id="aiMessage" role="status">Connect ChatGPT or add an Anthropic API key to get started.</span><button class="btn primary" id="aiAsk">Ask</button></div>
       <div id="aiAnswer" class="ai-answer" hidden aria-live="polite"></div>
@@ -140,105 +432,6 @@
     <div class="note">For Claude, Codex, or Gemini apps you already use, PointPilot also provides a local read-only MCP server. See <a href="https://github.com/TheFunzzies/pointpilot/blob/main/docs/llm-integration.md" target="_blank" rel="noreferrer">MCP setup instructions</a>.</div>
   </div>
 </section>
-
-<section id="view-discover" class="view">
-<div class="viewhead"><div><h2>Explore destinations</h2><p>Compare award trips you can fund with your current points.</p></div></div>
-<div class="note discovery-wallet-note" id="discoverWalletNote" hidden>Add your balances to see which trips your points can fund. <button class="btn small" id="discoverWallet">Open My Points</button></div>
-<div class="card searchbox">
-<div class="formgrid discovery-form" style="margin-top:0"><div class="span-2"><label for="discoverRequest">Describe the trip you want</label><input id="discoverRequest" placeholder="Flights from BOS to SXM in December"><small class="muted">Enter a route and month or date; PointPilot will fill the search fields below.</small></div><div style="align-self:end"><button class="btn" type="button" id="parseDiscoverRequest">Use this request</button></div></div>
-<div class="formgrid discovery-form" style="margin-top:0">
-<div class="span-2"><label for="discoverOrigins">Departure cities or airports</label><input id="discoverOrigins" data-places autocomplete="off" placeholder="Boston, JFK"></div>
-<div class="span-2"><label for="discoverDestinations">Destinations to compare (up to 8)</label><input id="discoverDestinations" data-places autocomplete="off" value="Melbourne, Tokyo, London, Paris" placeholder="Melbourne, Tokyo, London"><small class="muted">Separate cities or airport codes with commas.</small></div>
-<div><label for="discoverDepart">Departure date</label><input id="discoverDepart" type="date"></div>
-<div><label for="discoverReturn">Return date (optional)</label><input id="discoverReturn" type="date"></div>
- </div>
-<details class="advanced-search discovery-advanced"><summary>More search options</summary>
-<div class="formgrid discovery-form">
-<div><label for="discoverFlex">Date flexibility</label><select id="discoverFlex"><option value="0">Exact</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option><option value="14">± 14 days</option><option value="15">Whole month</option></select></div>
-<div><label for="discoverCabin">Cabin</label><select id="discoverCabin"><option value="economy">Economy</option><option value="premium">Premium economy</option><option value="business" selected>Business</option><option value="first">First</option></select></div>
-<div><label for="discoverTravelers">Travelers</label><select id="discoverTravelers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-<div><label for="discoverRank">Rank by</label><select id="discoverRank"><option value="overall">Lowest effective cost</option><option value="points">Fewest points</option><option value="fees">Lowest taxes &amp; fees</option><option value="stops">Fewest stops</option><option value="duration">Shortest total travel time</option></select></div>
-</div>
-<div class="chips"><label class="check"><input id="discoverNonstop" type="checkbox"> Nonstop only</label><label class="check"><input id="discoverFlexible" type="checkbox" checked> Preserve flexible points when possible</label></div>
-</details>
-<div class="searchfoot"><span id="discoverStatus" role="status" aria-live="polite">Searches use your saved points and may make several award data requests.</span><button class="btn primary" id="discoverSearch"><svg class="icon"><use href="#i-search"/></svg>Compare destinations</button></div>
-</div>
-<div id="discoverResults" aria-live="polite"></div>
-</section>
-
-<section id="view-builder" class="view">
-<div class="viewhead"><div><h2>Trip Builder</h2><p>Your award flights, hotels and the flights between home and the award airports, assembled into one trip with one combined points and cash total.</p></div><div class="btnrow" style="margin:0"><button class="btn" id="exportTripCalendar" disabled>Export calendar</button><button class="btn ghost" id="clearTrip">Clear flights</button></div></div>
-<div id="tbReadinessSlot"></div>
-<div id="readinessRoot" hidden></div>
-<div class="card searchbox"><div class="formgrid" style="margin-top:0">
-<div><label for="tbHome">Home airport (start)</label><input id="tbHome" maxlength="3" placeholder="BOS"></div>
-<div><label for="tbReturnTo">Return home to</label><input id="tbReturnTo" maxlength="3" placeholder="BOS"></div>
-<div><label for="tbBufferOut">Arrive before award flight (hours)</label><input id="tbBufferOut" type="number" min="1" max="24" step="0.5"></div>
-<div><label for="tbBufferBack">Leave after award lands (hours)</label><input id="tbBufferBack" type="number" min="1" max="24" step="0.5"></div>
-</div><p class="muted" style="margin:10px 0 0;font-size:12.5px">Separate tickets don't protect connections, so leave a generous buffer (3h+ before an international departure is a good rule).</p></div>
-<div class="builder-grid" style="margin-top:14px"><div class="timeline" id="tbTimeline"></div><div class="sticky" id="tbSummary"></div></div>
-</section>
-
-<section id="view-wallet" class="view">
-<div class="viewhead"><div><h2>My points</h2><p>Add every bank, airline and hotel balance you hold. Your value per point (¢) decides which points get spent first.</p></div><span class="save-state" id="walletState"></span></div>
-<p class="muted fk-walletlink">Moving to another PC, or want a safety copy? <button type="button" class="btn small ghost" id="gotoBackup">Back up or restore your points</button></p>
-<div class="wallet-summary"><div class="card kpi"><span>Sum of balances</span><b id="wTotal">0</b><small id="wPrograms">0 programs · units differ by program</small></div><div class="card kpi"><span>Estimated value</span><b id="wValue">$0</b><small>at your ¢/pt values</small></div><div class="card kpi"><span>Bank-point balances</span><b id="wFlex">0</b><small>currencies are not combined</small></div></div>
-<section class="card searchbox expiration-card" aria-labelledby="expirationHeading"><div class="cardhead"><div><h3 id="expirationHeading">Points expiring</h3><p>Track individual point batches. PointPilot reminds you 90, 60 and 30 days ahead, then daily during the final week, while it is running.</p></div></div>
-<div class="formgrid expiration-form"><div><label for="expirationProgram">Program</label><select id="expirationProgram"></select></div><div><label for="expirationPoints">Points in this batch</label><input id="expirationPoints" type="number" min="1" step="1000" placeholder="25000"></div><div><label for="expirationDate">Expiration date</label><input id="expirationDate" type="date"></div><div><label for="expirationNote">Note (optional)</label><input id="expirationNote" maxlength="160" placeholder="Account or activity needed to keep points"></div></div>
-<div class="btnrow"><button type="button" class="btn primary small" id="addExpiration">Track expiration</button><span id="expirationMessage" class="muted" role="status" aria-live="polite"></span></div><div id="expirationList" class="expiration-list"></div></section>
-<section class="card searchbox simplefin-card" id="simpleFinCard" aria-labelledby="simpleFinHeading">
-  <div class="cardhead"><div><h3 id="simpleFinHeading">Connect rewards with SimpleFIN</h3><p>Import reward balances when your institution exposes them as a SimpleFIN custom currency.</p></div><span id="simpleFinStatus" class="tag muted" role="status">Checking…</span></div>
-  <p class="note">SimpleFIN may provide card account balances without points balances. PointPilot only imports custom rewards currencies, and you choose which loyalty program each one belongs to.</p>
-  <div id="simpleFinUnsupported" class="empty" hidden>Encrypted SimpleFIN credential storage is available in the PointPilot desktop app.</div>
-  <div id="simpleFinConnect">
-    <p><a href="https://bridge.simplefin.org/simplefin/create" target="_blank" rel="noreferrer">Create a SimpleFIN token ↗</a>, then paste it here. PointPilot stores the claimed access URL encrypted with Windows credential storage.</p>
-    <label for="simpleFinToken">SimpleFIN token</label><textarea id="simpleFinToken" rows="2" maxlength="8192" autocomplete="off" spellcheck="false" placeholder="Paste the token copied from SimpleFIN"></textarea>
-    <div class="btnrow"><button class="btn primary small" type="button" id="simpleFinConnectBtn">Connect</button></div>
-  </div>
-  <div id="simpleFinAccounts" hidden></div>
-  <div id="simpleFinControls" class="btnrow" hidden>
-    <button class="btn small" type="button" id="simpleFinRefreshBtn">Refresh accounts</button>
-    <button class="btn small" type="button" id="simpleFinSaveBtn">Save mappings</button>
-    <button class="btn primary small" type="button" id="simpleFinSyncBtn" disabled>Sync mapped balances</button>
-    <button class="btn ghost small" type="button" id="simpleFinDisconnectBtn">Disconnect</button>
-  </div>
-  <label id="simpleFinReplaceLabel" class="check" hidden><input id="simpleFinReplaceConfirm" type="checkbox"> Sync replaces the saved balance for each mapped program; other balances and point valuations stay unchanged.</label>
-  <p id="simpleFinFreshness" class="muted" role="status"></p>
-  <p id="simpleFinMessage" class="muted" role="status" aria-live="polite"></p>
-</section>
-<div class="wallet-grid" id="walletGroups"></div>
-<div class="card searchbox purchase-offers-card" style="margin-top:14px"><div class="cardhead"><div><h3>Buy-points offers</h3><p>Save the effective price per point for a current promotion. Include taxes and any bonus in the price you enter; offers can be targeted and change quickly.</p></div></div>
-<div class="formgrid purchase-offer-form">
-<div><label for="purchaseProgram">Airline program</label><select id="purchaseProgram"><option value="">Choose a program</option></select></div>
-<div><label for="purchaseCpp">Effective cost (¢/point)</label><input id="purchaseCpp" type="number" min="0.001" max="100" step="0.001" placeholder="e.g. 1.79"></div>
-<div><label for="purchaseMinimum">Minimum purchase (points)</label><input id="purchaseMinimum" type="number" min="1" step="1000" value="1000"></div>
-<div><label for="purchaseIncrement">Purchase increment (points)</label><input id="purchaseIncrement" type="number" min="1" step="1000" value="1000"></div>
-<div><label for="purchaseEnds">Offer ends (optional)</label><input id="purchaseEnds" type="date"></div>
-<div class="span-2"><label for="purchaseUrl">Official purchase link (optional)</label><input id="purchaseUrl" type="url" placeholder="https://www.airline.com/buy-points"></div>
-<div class="span-2"><label for="purchaseNotes">Offer notes (optional)</label><input id="purchaseNotes" maxlength="240" placeholder="e.g. 100% bonus, targeted offer"></div>
-</div><div class="searchfoot"><span id="purchaseOfferMessage" role="status" aria-live="polite">Saved on this computer and included in backups.</span><div class="btnrow" style="margin:0"><button type="button" class="btn primary small" id="savePurchaseOffer">Save offer</button><button type="button" class="btn small" id="clearPurchaseOfferForm">Clear fields</button></div></div>
-<div id="purchaseOffersList" class="purchase-offers-list"></div></div>
-<div class="card searchbox" style="margin-top:14px"><div class="cardhead"><div><h3>Optimizer preferences</h3><p>Saved automatically.</p></div></div><div class="formgrid">
-<div><label for="prefMaxTransfers">Max transfers per trip</label><input id="prefMaxTransfers" type="number" min="1" max="10"></div>
-<div><label for="prefMaxDays">Penalize transfers slower than (days)</label><input id="prefMaxDays" type="number" min="0" max="60"></div>
-<div><label for="prefDefaultCpp">Default value ¢/pt</label><input id="prefDefaultCpp" type="number" step="0.1" min="0"></div>
-<div><label for="prefNonstop">Prefer nonstop</label><select id="prefNonstop"><option value="false">No</option><option value="true">Yes</option></select></div>
-</div></div></section>
-
-<section id="view-deals" class="view"><div class="viewhead"><div><h2>Cash deals from your airports</h2><p>Cheapest recent fares from your home airports to anywhere, compared with what PointPilot has seen before. Powered by Travelpayouts; prices are per person and may be up to ~48 hours old.</p></div></div>
-<div class="stack">
-<div class="card searchbox"><div class="formgrid" style="margin-top:0">
-<div><label for="dealAirports">Home airports</label><input id="dealAirports" data-places autocomplete="off" placeholder="JFK,EWR,BOS"></div>
-<div><label for="dealDestination">Destination (optional)</label><input id="dealDestination" placeholder="Anywhere — or Tokyo, LIS, Italy"></div>
-<div><label for="dealCabin">Cabin</label><select id="dealCabin"><option value="economy" selected>Economy</option><option value="business">Business</option></select></div>
-<div><label for="dealMaxPrice">Max price per person (USD)</label><input id="dealMaxPrice" type="number" min="0" step="50" placeholder="Any"></div>
-<div><label for="dealMinDrop">Alert when at least</label><select id="dealMinDrop"><option value="15">15% below usual</option><option value="25" selected>25% below usual</option><option value="35">35% below usual</option><option value="50">50% below usual</option></select></div>
-</div><div class="searchfoot"><span id="dealMessage">Deals become more accurate as PointPilot builds price history (3+ days per route).</span><div class="btnrow" style="margin:0"><button class="btn" id="watchDeals"><svg class="icon"><use href="#i-bell"/></svg>Watch these airports</button><button class="btn primary" id="findDeals"><svg class="icon"><use href="#i-search"/></svg>Find deals</button></div></div></div>
-<div class="cardhead" id="dealTabsBar" hidden><div class="seg" id="dealTabs" role="group" aria-label="Cash deal region"><button class="seg active" data-scope="all" aria-pressed="true">All</button><button class="seg" data-scope="international" aria-pressed="false">International</button><button class="seg" data-scope="domestic" aria-pressed="false">Domestic</button></div><div class="btnrow" style="margin:0" id="dealGoogleLinks"></div></div>
-<div id="dealResults"></div>
-</div></section>
-
-<section id="view-alerts" class="view"><div class="viewhead"><div><h2>Alerts</h2><p>Checked in the background while PointPilot runs in the tray. You get a Windows notification when something new appears.</p></div><button class="btn primary" id="runMonitor">Check all now</button></div><div class="card" id="alerts"></div><div class="card empty" id="alertEmpty"><strong>No alerts yet</strong>Search under <em>Find a Trip</em>. When nothing good is available, PointPilot starts a daily watch for you and notifies you when a points option or a cheaper fare appears.</div></section>
 
 <section id="view-history" class="view"><div class="viewhead"><div><h2>Historical award prices</h2><p>Published benchmarks plus every award price PointPilot has seen.</p></div><button class="btn" id="refreshHistory">Refresh</button></div><div class="stack"><div class="card searchbox"><div class="formgrid" style="margin-top:0"><div><label for="histProgram">Program</label><select id="histProgram"><option value="">All programs</option></select></div><div><label for="histOrigin">Origin</label><input id="histOrigin" data-places autocomplete="off" placeholder="JFK"></div><div><label for="histDestination">Destination</label><input id="histDestination" data-places autocomplete="off" placeholder="BKK"></div><div><label for="histCabin">Cabin</label><select id="histCabin"><option value="">All</option><option value="economy">Economy</option><option value="premium">Premium</option><option value="business">Business</option><option value="first">First</option></select></div></div></div><div class="card tablecard"><div class="tableScroll"><table><thead><tr><th>Observed</th><th>Program</th><th>Scope</th><th>Cabin</th><th>Points</th><th>Type</th><th>Source</th></tr></thead><tbody id="historyTable"></tbody></table></div></div><div class="note" id="historySources"></div></div></section>
 
@@ -251,11 +444,9 @@
 
 <section id="view-partners" class="view"><div class="viewhead"><div><h2>Transfer network</h2><p id="partnerMeta">Loading…</p></div><div class="btnrow" style="margin:0"><button class="btn" id="refreshPartners">Check for updated data</button><a class="btn" href="https://roame.travel/transfer-partners-cheat-sheet" target="_blank" rel="noreferrer">Open Roame ↗</a></div></div><div class="card tablecard"><div class="tableScroll"><table><thead><tr><th>Target program</th><th>From</th><th>Ratio</th><th>Time</th><th>Bonus</th><th>Status</th></tr></thead><tbody id="partnerTable"></tbody></table></div></div></section>
 
-<section id="view-system" class="view"><div class="viewhead"><div><h2>Data &amp; system</h2><p>Live data source, alerts, updates and where your data is stored.</p></div></div>
+<section id="view-system" class="view"><div class="viewhead"><div><h2>Settings &amp; data</h2><p>API keys, alert schedule, encrypted backups, diagnostics, and updates.</p></div></div>
 <div class="stack">
-<div class="card searchbox" id="backupCard"><div class="cardhead"><div><h3 id="backupHeading" tabindex="-1">Backup &amp; restore</h3><p>Move your wallet, preferences, settings, saved trip and stays, and alert definitions to another installation in one encrypted file. API keys and your webhook address are left out unless you choose to include them.</p></div></div><div id="backupRoot"></div></div>
-<div class="card searchbox" id="diagnosticsCard"><div class="cardhead"><div><h3 id="diagnosticsHeading">Diagnostics</h3><p>Save a redacted support bundle that explains failing searches and alerts. It is stored on this computer and never sent anywhere automatically.</p></div></div><div id="diagnosticsRoot"></div></div>
-<div class="card searchbox"><div class="cardhead"><div><h3>Live award data — seats.aero</h3><p>A <a href="https://seats.aero" target="_blank" rel="noreferrer">seats.aero Pro</a> membership includes a personal API key (Settings → API) for non-commercial use. The same key powers live flight search (20+ airline programs) and live hotel search through rooms.aero (Hilton, Hyatt, IHG, Marriott, Choice, Wyndham, I Prefer), each with about 1,000 calls/day. The key is stored only on this PC.</p></div></div>
+<div class="card searchbox"><div class="cardhead"><div><h3>Live award data — seats.aero</h3><p>A <a href="https://seats.aero" target="_blank" rel="noreferrer">seats.aero Pro</a> membership includes a personal API key (Settings → API) for non-commercial use. The same key powers live flight search (25+ airline programs) and live hotel search through rooms.aero (Hilton, Hyatt, IHG, Marriott, Choice, Wyndham, I Prefer), each with about 1,000 calls/day. The key is stored only on this PC.</p></div></div>
 <div class="formgrid"><div class="span-2"><label for="apiKey">API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your seats.aero Partner API key"></div><div><label>Status</label><b id="apiStatus" style="padding-top:8px">—</b></div><div><label>Calls today</label><b id="apiCalls" style="padding-top:8px">0</b></div></div>
 <div class="btnrow"><button class="btn primary small" id="saveApiKey">Save key</button><button class="btn small" id="clearApiKey">Remove key</button></div></div>
 <div class="card searchbox"><div class="cardhead"><div><h3>Cash fares — Travelpayouts &amp; Google Flights</h3><p>A free <a href="https://www.travelpayouts.com" target="_blank" rel="noreferrer">Travelpayouts</a> partner token (Profile → API token) powers cash price search, price alerts and the deals feed. An optional <a href="https://serpapi.com" target="_blank" rel="noreferrer">SerpApi</a> key (free: 250 searches/month) adds live Google Flights prices, Google's low/typical/high rating and business-class cash prices.</p></div></div>
@@ -273,10 +464,12 @@
 <div><label for="setLogin">Start with Windows</label><select id="setLogin"><option value="false">No</option><option value="true">Yes</option></select></div>
 <div class="span-4"><label for="setWebhook">Optional webhook (Slack/Discord, https://…)</label><input id="setWebhook" placeholder="https://hooks.slack.com/…"></div></div>
 <div class="btnrow"><button class="btn primary small" id="saveSettings">Save settings</button></div></div>
+<div class="card searchbox" id="backupCard"><div class="cardhead"><div><h3 id="backupHeading" tabindex="-1">Backup &amp; restore</h3><p>Move your wallet, preferences, settings, saved trip and stays, and alert definitions to another installation in one encrypted file. API keys and your webhook address are left out unless you choose to include them.</p></div></div><div id="backupRoot"></div></div>
+<div class="card searchbox" id="diagnosticsCard"><div class="cardhead"><div><h3 id="diagnosticsHeading">Diagnostics</h3><p>Save a redacted support bundle that explains failing searches and alerts. It is stored on this computer and never sent anywhere automatically.</p></div></div><div id="diagnosticsRoot"></div></div>
 <div class="systemgrid">
 <div class="card sys"><h3>Historical database</h3><b id="sysHistory">—</b><p>Published benchmarks + every price PointPilot sees.</p></div>
 <div class="card sys"><h3>Transfer data</h3><b id="sysTransfer">—</b><p>Refreshed from the PointPilot GitHub repo twice a day.</p></div>
 <div class="card sys"><h3>Local data</h3><b>Private on this PC</b><p id="sysDataDir">—</p></div>
 <div class="card sys update-card"><h3>Software updates</h3><b id="updateVersion">—</b><p id="updateMessage">PointPilot downloads updates from GitHub Releases automatically.</p><div class="btnrow"><button class="btn small" id="checkUpdates">Check now</button><button class="btn small primary" id="installUpdate" hidden>Restart &amp; install</button></div></div>
 </div></div></section>
-</main></div><div id="toast" class="toast" role="status"></div><script src="/helpers.js"></script><script src="/place-suggest.js"></script><script src="/feature-kit.js"></script><script src="/itinerary-ui.js"></script><script src="/readiness-ui.js"></script><script src="/backup-ui.js"></script><script src="/diagnostics-ui.js"></script><script src="/app.js"></script><script src="/finder-ui.js"></script><script src="/llm-ui.js"></script></body></html>
+</main></div><div id="bookModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="bookModalTitle"><div class="card modal-sheet" id="bookModalBody"></div></div><div id="toast" class="toast" role="status"></div><script src="/helpers.js"></script><script src="/place-suggest.js"></script><script src="/feature-kit.js"></script><script src="/itinerary-ui.js"></script><script src="/readiness-ui.js"></script><script src="/backup-ui.js"></script><script src="/diagnostics-ui.js"></script><script src="/app.js"></script><script src="/booking-guide-ui.js"></script><script src="/finder-ui.js"></script><script src="/llm-ui.js"></script></body></html>
