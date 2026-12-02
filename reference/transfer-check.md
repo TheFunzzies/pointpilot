@@ -1,20 +1,19 @@
-# Transfer partner check — 2026-12-01
+# Transfer partner check — 2026-12-02
 
 Sources: Roame (224 routes), Upgraded Points (147 routes), The Points Guy (106 routes)
 
-## Changes applied (12)
-- Confirmed bonus Chase Ultimate Rewards → British Airways Executive Club: +30% (roame)
-- Confirmed bonus Chase Ultimate Rewards → Iberia Plus: +30% (roame)
+## Changes applied (11)
 - Confirmed bonus Capital One Miles → Qatar Airways Privilege Club: +15% (roame)
-- Confirmed bonus Capital One Miles → Air France/KLM Flying Blue: +20% (roame)
-- Confirmed bonus American Express Membership Rewards → Virgin Atlantic Flying Club: +30% (roame)
 - Confirmed bonus Chase Ultimate Rewards → Virgin Atlantic Flying Club: +40% (roame)
 - Confirmed bonus American Express Membership Rewards → Avianca LifeMiles: +10% (roame)
-- Confirmed bonus Chase Ultimate Rewards → Aer Lingus AerClub: +30% (roame)
 - Confirmed bonus Chase Ultimate Rewards → IHG One Rewards: +80% (roame)
 - Confirmed bonus American Express Membership Rewards → Marriott Bonvoy: +35% (roame)
 - Confirmed bonus Chase Ultimate Rewards → Wyndham Rewards: +30% (roame)
-- Removed unlisted rolling bonus Citi ThankYou → Turkish Airlines Miles&Smiles
+- Removed unlisted rolling bonus Chase Ultimate Rewards → British Airways Executive Club
+- Removed unlisted rolling bonus Capital One Miles → Air France/KLM Flying Blue
+- Removed unlisted rolling bonus American Express Membership Rewards → Virgin Atlantic Flying Club
+- Removed unlisted rolling bonus Chase Ultimate Rewards → Iberia Plus
+- Removed unlisted rolling bonus Chase Ultimate Rewards → Aer Lingus AerClub
 
 ## Disagreements to review (5)
 - Only roame lists Marriott Bonvoy → Finnair Plus 3:1; not added
