@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-12-03",
+  "lastUpdated": "2026-12-04",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -734,7 +734,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
+          "bonusLastConfirmedAt": "2026-12-04T19:45:50.636Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1017,7 +1017,7 @@
             "tpg"
           ],
           "bonusPct": 0.15,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
+          "bonusLastConfirmedAt": "2026-12-04T19:45:50.636Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1346,7 +1346,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
+          "bonusLastConfirmedAt": "2026-12-04T19:45:50.636Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2564,14 +2564,9 @@
           "days": 0,
           "verifiedBy": [
             "roame",
-            "tpg"
-          ],
-          "bonusPct": 0.8,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
-          "bonusConfirmedBy": [
-            "roame"
-          ],
-          "bonusRolling": true
+            "tpg",
+            "upgradedpoints"
+          ]
         }
       }
     },
@@ -2591,7 +2586,7 @@
             "tpg"
           ],
           "bonusPct": 0.35,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
+          "bonusLastConfirmedAt": "2026-12-04T19:45:50.636Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2715,14 +2710,9 @@
           "days": 0,
           "verifiedBy": [
             "roame",
-            "tpg"
-          ],
-          "bonusPct": 0.3,
-          "bonusLastConfirmedAt": "2026-12-03T13:32:55.234Z",
-          "bonusConfirmedBy": [
-            "roame"
-          ],
-          "bonusRolling": true
+            "tpg",
+            "upgradedpoints"
+          ]
         },
         "citi": {
           "ratio": [
@@ -3024,14 +3014,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-03T13:32:55.234Z",
+    "checkedAt": "2026-12-04T19:45:50.636Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-03T13:32:55.234Z",
-  "revision": 44,
-  "contentHash": "03e572e10ee71e8b91b0c28c5c0cefdf6b2ac2e91ded9c30075b619c032ea503"
+  "updatedAt": "2026-12-04T19:45:50.636Z",
+  "revision": 45,
+  "contentHash": "d7ad990be7e721c9f94fb3172e284f1a45059cbf2ef399830bd54212dca361cd"
 }
