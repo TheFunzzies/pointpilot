@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-12-08",
+  "lastUpdated": "2026-12-10",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -734,7 +734,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-12-08T22:26:59.604Z",
+          "bonusLastConfirmedAt": "2026-12-10T01:33:22.568Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1017,7 +1017,7 @@
             "tpg"
           ],
           "bonusPct": 0.15,
-          "bonusLastConfirmedAt": "2026-12-08T22:26:59.604Z",
+          "bonusLastConfirmedAt": "2026-12-10T01:33:22.568Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1346,7 +1346,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-08T22:26:59.604Z",
+          "bonusLastConfirmedAt": "2026-12-10T01:33:22.568Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2586,7 +2586,7 @@
             "tpg"
           ],
           "bonusPct": 0.35,
-          "bonusLastConfirmedAt": "2026-12-08T22:26:59.604Z",
+          "bonusLastConfirmedAt": "2026-12-10T01:33:22.568Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3014,14 +3014,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-08T22:26:59.604Z",
+    "checkedAt": "2026-12-10T01:33:22.568Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-08T22:26:59.604Z",
-  "revision": 49,
-  "contentHash": "76bdc65faedeade8a474ec672b50bf29b8d43fd864a170059fde886e5ff447ac"
+  "updatedAt": "2026-12-10T01:33:22.568Z",
+  "revision": 50,
+  "contentHash": "c7f9f9c39b78b049175b288ce7b491c04d6ad131d54ed72a6c22a341781fbeb0"
 }
