@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-12",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -734,7 +734,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-12-11T04:28:17.322Z",
+          "bonusLastConfirmedAt": "2026-12-12T04:17:47.167Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1017,7 +1017,7 @@
             "tpg"
           ],
           "bonusPct": 0.15,
-          "bonusLastConfirmedAt": "2026-12-11T04:28:17.322Z",
+          "bonusLastConfirmedAt": "2026-12-12T04:17:47.167Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1346,7 +1346,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-11T04:28:17.322Z",
+          "bonusLastConfirmedAt": "2026-12-12T04:17:47.167Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2583,14 +2583,9 @@
           "days": 0,
           "verifiedBy": [
             "roame",
-            "tpg"
-          ],
-          "bonusPct": 0.35,
-          "bonusLastConfirmedAt": "2026-12-11T04:28:17.322Z",
-          "bonusConfirmedBy": [
-            "roame"
-          ],
-          "bonusRolling": true
+            "tpg",
+            "upgradedpoints"
+          ]
         },
         "bilt": {
           "ratio": [
@@ -3014,14 +3009,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-11T04:28:17.322Z",
+    "checkedAt": "2026-12-12T04:17:47.167Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-11T04:28:17.322Z",
-  "revision": 51,
-  "contentHash": "4fdc33d2f1973b39171249dda501e9f2deb25859f853acc63f293ac121871e96"
+  "updatedAt": "2026-12-12T04:17:47.167Z",
+  "revision": 52,
+  "contentHash": "5a0407ffa7d7db1b76b1b67dd5414174913838355b935ea44144d74426c2a2c1"
 }

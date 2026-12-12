@@ -1,4 +1,4 @@
-# Transfer partner check — 2026-12-11
+# Transfer partner check — 2026-12-12
 
 Sources: Roame (224 routes), Upgraded Points (147 routes), The Points Guy (106 routes)
 
@@ -6,7 +6,7 @@ Sources: Roame (224 routes), Upgraded Points (147 routes), The Points Guy (106 r
 - Confirmed bonus Capital One Miles → Qatar Airways Privilege Club: +15% (roame)
 - Confirmed bonus Chase Ultimate Rewards → Virgin Atlantic Flying Club: +40% (roame)
 - Confirmed bonus American Express Membership Rewards → Avianca LifeMiles: +10% (roame)
-- Confirmed bonus American Express Membership Rewards → Marriott Bonvoy: +35% (roame)
+- Removed unlisted rolling bonus American Express Membership Rewards → Marriott Bonvoy
 
 ## Disagreements to review (5)
 - Only roame lists Marriott Bonvoy → Finnair Plus 3:1; not added
