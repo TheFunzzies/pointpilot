@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-12-15",
+  "lastUpdated": "2026-12-16",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -734,7 +734,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-12-15T08:44:17.209Z",
+          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1014,7 +1014,8 @@
           "days": 0,
           "verifiedBy": [
             "roame",
-            "tpg"
+            "tpg",
+            "upgradedpoints"
           ]
         },
         "citi": {
@@ -1340,7 +1341,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-15T08:44:17.209Z",
+          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2516,7 +2517,7 @@
             "roame",
             "tpg"
           ],
-          "bonusLastConfirmedAt": "2026-12-15T08:44:17.209Z",
+          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3006,14 +3007,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-15T08:44:17.209Z",
+    "checkedAt": "2026-12-16T05:04:20.235Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-15T08:44:17.209Z",
-  "revision": 55,
-  "contentHash": "9390b00ebf87b72c7c89174dd5328e6acf31ec3d55559f96ed9e0821c4808b73"
+  "updatedAt": "2026-12-16T05:04:20.235Z",
+  "revision": 56,
+  "contentHash": "dca483c7ca39dd48cb47a65f2b66d3b78348625f37a4880b3469ae8a079901e0"
 }
