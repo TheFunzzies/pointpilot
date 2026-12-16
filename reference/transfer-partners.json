@@ -734,7 +734,7 @@
             "tpg"
           ],
           "bonusPct": 0.1,
-          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
+          "bonusLastConfirmedAt": "2026-12-16T20:19:55.463Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -1341,7 +1341,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
+          "bonusLastConfirmedAt": "2026-12-16T20:19:55.463Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2517,7 +2517,7 @@
             "roame",
             "tpg"
           ],
-          "bonusLastConfirmedAt": "2026-12-16T05:04:20.235Z",
+          "bonusLastConfirmedAt": "2026-12-16T20:19:55.463Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3007,14 +3007,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-16T05:04:20.235Z",
+    "checkedAt": "2026-12-16T20:19:55.463Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-16T05:04:20.235Z",
-  "revision": 56,
-  "contentHash": "dca483c7ca39dd48cb47a65f2b66d3b78348625f37a4880b3469ae8a079901e0"
+  "updatedAt": "2026-12-16T20:19:55.463Z",
+  "revision": 57,
+  "contentHash": "978f382a9074a44dce4a2e491c043a16c8019a1fc1bf81f6710c64c707e1ee3c"
 }
