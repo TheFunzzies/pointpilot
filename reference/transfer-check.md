@@ -1,4 +1,4 @@
-# Transfer partner check — 2026-12-24
+# Transfer partner check — 2026-12-25
 
 Sources: Roame (224 routes), Upgraded Points (147 routes), The Points Guy (106 routes)
 
