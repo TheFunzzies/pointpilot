@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "Roame Transfer Partners Cheat Sheet",
   "sourceUrl": "https://roame.travel/transfer-partners-cheat-sheet",
-  "lastUpdated": "2026-12-25",
+  "lastUpdated": "2026-12-26",
   "note": "Partner-specific chunk bonuses apply only where eligible. Rolling offers require same-day source confirmation; bonusEnds is reserved for authoritative expiry dates. Always verify before moving points — transfers are irreversible.",
   "banks": {
     "amex": {
@@ -1336,7 +1336,7 @@
             "tpg"
           ],
           "bonusPct": 0.4,
-          "bonusLastConfirmedAt": "2026-12-25T17:49:31.762Z",
+          "bonusLastConfirmedAt": "2026-12-26T16:53:02.888Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -2512,7 +2512,7 @@
             "roame",
             "tpg"
           ],
-          "bonusLastConfirmedAt": "2026-12-25T17:49:31.762Z",
+          "bonusLastConfirmedAt": "2026-12-26T16:53:02.888Z",
           "bonusConfirmedBy": [
             "roame"
           ],
@@ -3002,14 +3002,14 @@
     }
   },
   "verification": {
-    "checkedAt": "2026-12-25T17:49:31.762Z",
+    "checkedAt": "2026-12-26T16:53:02.888Z",
     "sources": {
       "roame": 224,
       "upgradedpoints": 147,
       "tpg": 106
     }
   },
-  "updatedAt": "2026-12-25T17:49:31.762Z",
-  "revision": 66,
-  "contentHash": "4dff4229a3811e502214449ffe4ef03ebc35a3ff4d394a877ba44e773f40df7a"
+  "updatedAt": "2026-12-26T16:53:02.888Z",
+  "revision": 67,
+  "contentHash": "a714e3983b38f30c14f2d805d34bf63571f7f74eb8cf163a7542bd8e8efb6405"
 }
