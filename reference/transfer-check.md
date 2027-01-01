@@ -1,10 +1,9 @@
-# Transfer partner check — 2026-12-31
+# Transfer partner check — 2027-01-01
 
 Sources: Roame (224 routes), Upgraded Points (147 routes), The Points Guy (106 routes)
 
-## Changes applied (2)
-- Confirmed bonus American Express Membership Rewards → Hilton Honors: +30% (roame)
-- Removed unlisted rolling bonus Chase Ultimate Rewards → Virgin Atlantic Flying Club
+## Changes applied (1)
+- Removed unlisted rolling bonus American Express Membership Rewards → Hilton Honors
 
 ## Disagreements to review (5)
 - Only roame lists Marriott Bonvoy → Finnair Plus 3:1; not added
